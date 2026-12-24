@@ -6,6 +6,7 @@ Thế giới 3D kiểu Nhật Bản làm bằng Three.js để học tiếng Nh�
 - **Từ vựng**: 41 từ và cụm từ, học bằng thẻ hoặc nhặt đèn lồng ngoài phố.
 - **Ngữ pháp**: 7 mẫu câu kèm bài tập. Tám nhân vật để luyện hội thoại.
 - **Nghe**: dùng giọng tiếng Nhật của máy, hoặc file âm thanh đi kèm nếu máy không có.
+- **Tàu vòng**: một đoàn tàu sáu toa chạy trên cao quanh thành phố và dừng ở nhà ga.
 - **Màn LED**: xem YouTube ở ngã tư lớn bằng cách dán link video, Shorts hoặc danh sách phát.
 - **Kiểm tra**: 20 câu ngẫu nhiên, đạt từ 80 điểm, có phần xem lại câu sai.
 

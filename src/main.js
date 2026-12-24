@@ -103,7 +103,7 @@ async function boot() {
     if (mode === 'town') {
       near = Math.hypot(p.x - SCHOOL_DOOR.x, p.z - SCHOOL_DOOR.z) < 3.4 ? 'door' : people.map((n) => [Math.hypot(p.x - n.x, p.z - n.z), n]).filter(([d]) => d < 2.6).sort((a, b) => a[0] - b[0])[0]?.[1] ?? (Math.hypot(p.x - LED_SPOT.x, p.z - LED_SPOT.z) < 2.8 ? 'led' : null);
       hud.prompt(near === 'door' ? 'Vào lớp học' : near === 'led' ? 'Xem YouTube trên màn LED' : near ? `Nói chuyện với ${near.p.vi}` : '');
-      if (tick++ % 6 === 0) { hud.drawMap(p, player.ry, lanterns, store.get().met); hud.place(places.map((q) => [Math.hypot(p.x - q.x, p.z - q.z) / q.r, q]).filter(([d]) => d < 1).sort((a, b) => a[0] - b[0])[0]?.[1] ?? null); }
+      if (tick++ % 6 === 0) { hud.drawMap(p, player.ry, lanterns, store.get().met, city.train); hud.place(places.map((q) => [Math.hypot(p.x - q.x, p.z - q.z) / q.r, q]).filter(([d]) => d < 1).sort((a, b) => a[0] - b[0])[0]?.[1] ?? null); }
     }
     // Càng xa màn hình tiếng càng nhỏ; đang nói chuyện thì hạ tiếng xuống
     if (led.on) { const d = Math.hypot(p.x - led.center.x, p.z - led.center.z); led.volume(mode === 'watch' ? 100 : Math.max(0, 1 - d / 60) ** 1.5 * 80 * (mode === 'talk' ? 0.15 : 1)); }

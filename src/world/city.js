@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Batch } from './batch.js';
+import { buildRailway, createTrain } from './train.js';
 import { facade, signMaterial, canvasTexture, JP } from './textures.js';
 
 export const places = [
@@ -106,16 +107,8 @@ export function buildCity(scene, lite) {
     sign('えき', 6, 1.5, 0, 7.3, 4.7, 0, { bg: '#fff', fg: '#1f2a4d', border: '#2f6fb3' });
     sign('きっぷ', 3, 1, -9, 3.6, 3.55, 0, { bg: '#2f8f5b', fg: '#fff' }); for (const x of [-10, -8]) B.box('#5d6f86', 1.2, 2.3, 0.5, x, 0, 3.6);
   });
-  // Đường tàu trên cao
-  B.box('#a9a69d', 230, 1, 7, 0, 6.6, -73); B.box('#8f8c84', 230, 1.1, 0.25, 0, 7.6, -69.6);
-  for (let x = -110; x <= 110; x += 14) B.box('#9b978d', 1.6, 6.6, 4, x, 0, -73);
-  const train = new THREE.Group();
-  const T = new Batch();
-  for (let i = 0; i < 5; i++) {
-    const x = (i - 2) * 13; T.box('#e9ecef', 12.4, 3.1, 3, x, 0.5, 0); T.box('#3aa66a', 12.45, 0.5, 3.05, x, 0.9, 0); T.box('#2b3547', 11, 1, 3.06, x, 2, 0); T.box('#7e858d', 11.5, 0.5, 2.4, x, 0, 0); T.box('#c5cad0', 6, 0.35, 1.6, x, 3.6, 0);
-  }
-  T.build(train); train.position.set(-170, 7.7, -73); scene.add(train);
-  anim.push((dt, t) => { const c = t % 26; train.position.x = c < 8 ? -190 + 220 * (1 - (1 - c / 8) ** 2.2) : c < 13 ? 30 : 30 + 170 * ((c - 13) / 13) ** 2; });
+  // Đường tàu vòng quanh thành phố
+  buildRailway(B); const train = createTrain(scene, glow); anim.push((dt) => train.update(dt));
 
   // --- Ngân hàng, bệnh viện ---
   B.at(20, 20, Math.PI, () => {
@@ -179,15 +172,15 @@ export function buildCity(scene, lite) {
   for (const x of [21.6, 23.4]) { B.box('#5b4030', 0.7, 0.08, 0.35, x, 0.7, 58); for (const k of [-0.3, 0.3]) B.box('#777', 0.03, 2.3, 0.03, x + k, 0.75, 58); } B.solid(5, 1, 22.5, 58, 3);
 
   // --- Nhà ở và vòng nhà bao quanh ---
-  for (const [x, z] of [[42, 50], [54, 50], [65, 50], [42, 64], [54, 64], [65, 64]]) B.at(x, z, z < 55 ? Math.PI : 0, () => {
+  for (const [x, z] of [[41, 50], [51, 50], [61, 50], [41, 61], [51, 61], [61, 61]]) B.at(x, z, z < 55 ? Math.PI : 0, () => {
     const c = ['#efe6d2', '#d9c9b0', '#e7ddd0', '#cdd3cf'][Math.floor(R() * 4)], r = ['#46505e', '#6b4438', '#3f5a56'][Math.floor(R() * 3)];
     B.box(c, 8, 3.2, 7, 0, 0, 0); B.box(c, 6.4, 2.6, 5.6, 0, 3.2, 0); B.roof(r, 9.6, 1, 8.6, 0, 3.1, 0, 0.7); B.roof(r, 8, 2, 7.2, 0, 5.8, 0, 0.25); B.box('#6a4632', 1.3, 2.3, 0.12, -1.6, 0, 3.52); B.box('#a7cbd8', 2.4, 1.4, 0.1, 1.4, 1, 3.52); B.box('#a7cbd8', 3.4, 1.1, 0.1, 0, 4.1, 2.82); B.solid(8, 7, 0, 0, 7);
   });
-  tower(2, 9, 20, 12, 66, -18); tower(1, 9, 16, 9, 63, -55); tower(5, 11, 14, 8, -63, -59); tower(0, 12, 19, 8, -30, -61); tower(3, 10, 12, 8, -47, -61);
+  tower(2, 8, 20, 12, 64.5, -19); tower(1, 9, 16, 9, 63, -55); tower(5, 11, 14, 8, -62, -59); tower(0, 12, 19, 8, -30, -61); tower(3, 10, 12, 8, -47, -61);
   const ring = lite ? 11 : 9.5;
   for (let side = 0; side < 4; side++) for (let row = 0; row < 2; row++) for (let p = -96; p <= 96; p += ring + R() * 3) {
     if (side !== 0 && Math.abs(p) < 13 && row === 0) continue;
-    const off = (side === 0 ? 88 : 80) + row * 16, w = 8 + R() * 4, h = (row ? 20 : 9) + R() * (row ? 26 : 13), mi = Math.floor(R() * 6);
+    const off = 88 + row * 16, w = 8 + R() * 4, h = (row ? 20 : 9) + R() * (row ? 26 : 13), mi = Math.floor(R() * 6);
     B.at(0, 0, [Math.PI, 0, Math.PI / 2, -Math.PI / 2][side], () => { B.walls(F[mi], w, h, 10, p, off); B.box('#8d8f92', w + 0.2, 0.4, 10.2, p, h, off); });
   }
   // Tháp giàn thép tưởng tượng: ba chân, thân màu chàm và san hô
@@ -256,7 +249,7 @@ export function buildCity(scene, lite) {
 
   B.build(scene);
   return {
-    colliders: B.colliders, cars, led,
+    colliders: B.colliders, cars, led, train,
     update: (dt, t, p) => anim.forEach((f) => f(dt, t, p)),
     setNight(n) { F.forEach((m) => { m.emissiveIntensity = n * 0.95; }); glow.forEach((m) => { m.emissiveIntensity = 0.15 + n * 1.6; }); mount.material.color.setScalar(1 - n * 0.78); },
   };

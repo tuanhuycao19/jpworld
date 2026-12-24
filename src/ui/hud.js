@@ -2,6 +2,7 @@ import { h, icon, jpText, line, playBtn } from './dom.js';
 import { words, vocabGroups, countries, jobs, intro } from '../data/lesson1.js';
 import { npcs } from '../data/npcs.js';
 import { places, SCHOOL_DOOR, LED_SPOT } from '../world/city.js';
+import { HALF, RADIUS } from '../lib/loop.js';
 import { shuffle, PASS } from '../lib/quiz.js';
 import { store } from '../lib/store.js';
 import { say, sfx, stop, hasDeviceVoice } from '../lib/audio.js';
@@ -79,9 +80,11 @@ export function createHud(root, api) {
     met(p) { show([h('b', {}, `Đã nhận danh thiếp của ${p.vi}`), h('span', {}, `Mẫu câu: ${p.point}`)]); },
     prompt(t) { if (t === curPrompt) return; curPrompt = t; prompt.hidden = !t; if (t) prompt.replaceChildren(h('kbd', {}, 'E'), t); },
     place(p) { if (p === curPlace) return; curPlace = p; if (!p) { place.classList.remove('on'); return; } const n = places.indexOf(p); place.style.setProperty('--line', p.color); place.replaceChildren(h('b', { lang: 'ja' }, p.jp), h('span', {}, h('i', { lang: 'ja' }, places[(n + places.length - 1) % places.length].jp), h('em', {}, p.vi), h('i', { lang: 'ja' }, places[(n + 1) % places.length].jp))); place.classList.add('on'); },
-    drawMap(p, ry, lanterns, met) {
+    drawMap(p, ry, lanterns, met, train) {
       const S = 264, k = S / 150, X = (v) => S / 2 + v * k; g.clearRect(0, 0, S, S); g.save(); g.beginPath(); g.roundRect(0, 0, S, S, 28); g.clip(); g.fillStyle = '#efe8d8'; g.fillRect(0, 0, S, S); g.fillStyle = '#fff'; g.fillRect(X(-6), 0, 12 * k, S); g.fillRect(0, X(-6), S, 12 * k);
+      g.strokeStyle = '#27376b'; g.lineWidth = 4; g.beginPath(); g.roundRect(X(-HALF), X(-HALF), HALF * 2 * k, HALF * 2 * k, RADIUS * k); g.stroke();
       for (const q of places) { g.fillStyle = q.color; g.globalAlpha = 0.24; g.beginPath(); g.arc(X(q.x), X(q.z), q.r * k * 0.7, 0, 7); g.fill(); } g.globalAlpha = 1;
+      g.strokeStyle = '#ee7f62'; g.lineWidth = 7; g.lineCap = 'round'; g.beginPath(); train.cars.forEach((c, i) => g[i ? 'lineTo' : 'moveTo'](X(c.position.x), X(c.position.z))); g.stroke();
       g.fillStyle = '#d99a1c'; for (const l of lanterns) { g.beginPath(); g.arc(X(l.x), X(l.z), 2.6, 0, 7); g.fill(); }
       for (const n of npcs) { g.fillStyle = met.includes(n.id) ? '#2c7a5b' : '#e2492f'; g.beginPath(); g.arc(X(n.pos[0]), X(n.pos[1]), 6, 0, 7); g.fill(); }
       g.fillStyle = '#1f2a4d'; g.font = '700 24px "Zen Maru Gothic", sans-serif'; g.textAlign = 'center'; g.fillText('文', X(SCHOOL_DOOR.x), X(SCHOOL_DOOR.z) + 4); g.fillStyle = '#d13c23'; g.beginPath(); g.roundRect(X(LED_SPOT.x) - 11, X(LED_SPOT.z) - 26, 22, 16, 4); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(X(LED_SPOT.x) - 3, X(LED_SPOT.z) - 23); g.lineTo(X(LED_SPOT.x) + 5, X(LED_SPOT.z) - 18); g.lineTo(X(LED_SPOT.x) - 3, X(LED_SPOT.z) - 13); g.fill();
