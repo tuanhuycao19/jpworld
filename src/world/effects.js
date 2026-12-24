@@ -26,7 +26,7 @@ export function fireworks(scene) {
     update(dt, c, dir) {
       wait -= dt;
       if (left > 0 && wait <= 0) {
-        left--; wait = 0.35 + Math.random() * 0.45; const N = 130, v = [], pos = new Float32Array(N * 3), o = new THREE.Vector3(c.x, 30 + Math.random() * 16, c.z).addScaledVector(dir, 58 + Math.random() * 18).add(new THREE.Vector3(-dir.z, 0, dir.x).multiplyScalar(Math.random() * 64 - 32));
+        left--; wait = 0.35 + Math.random() * 0.45; const N = 130, v = [], pos = new Float32Array(N * 3), o = new THREE.Vector3(c.x, 22 + Math.random() * 14, c.z).addScaledVector(dir, 58 + Math.random() * 18).add(new THREE.Vector3(-dir.z, 0, dir.x).multiplyScalar(Math.random() * 64 - 32));
         for (let i = 0; i < N; i++) { v.push(new THREE.Vector3().randomDirection().multiplyScalar(9 + Math.random() * 3)); o.toArray(pos, i * 3); }
         const p = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(pos, 3)), new THREE.PointsMaterial({ color: ['#ff6b4a', '#ffd35c', '#7fd6ff', '#ff9ecb', '#9be58a'][left % 5], size: 0.75, transparent: true, fog: false, depthWrite: false })); p.frustumCulled = false; scene.add(p); live.push({ p, v, t: 0 });
       }
