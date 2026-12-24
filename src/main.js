@@ -1,0 +1,96 @@
+import * as THREE from 'three';
+import '@fontsource/zen-maru-gothic/500.css'; import '@fontsource/zen-maru-gothic/700.css';
+import '@fontsource/be-vietnam-pro/400.css'; import '@fontsource/be-vietnam-pro/500.css'; import '@fontsource/be-vietnam-pro/700.css';
+import './style.css';
+import { buildCity, places, SCHOOL_DOOR } from './world/city.js';
+import { buildSky, TIMES } from './world/sky.js';
+import { buildClassroom } from './world/classroom.js';
+import { makeCharacter, nameTag } from './world/characters.js';
+import { petals, wordLantern, fireworks } from './world/effects.js';
+import { createPlayer } from './world/player.js';
+import { createHud, startScreen, playerLooks } from './ui/hud.js';
+import { openClass } from './ui/lesson.js';
+import { npcs } from './data/npcs.js';
+import { words, vocabGroups, grammar, ages, fills, orders, listenings } from './data/lesson1.js';
+import { store } from './lib/store.js';
+import { say, sfx } from './lib/audio.js';
+
+const ui = document.getElementById('ui'), canvas = document.getElementById('view'), fade = document.getElementById('fade');
+const lite = matchMedia('(pointer: coarse)').matches, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+async function boot() {
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: !lite, powerPreference: 'high-performance' }); } catch { ui.textContent = 'Trình duyệt này không hỗ trợ WebGL nên không mở được thị trấn 3D. Hãy thử Chrome, Edge, Safari hoặc Firefox bản mới.'; ui.className = 'fatal'; return; }
+  // Nạp đúng các ký tự dùng trên biển hiệu trước khi vẽ canvas
+  const chars = [...new Set(JSON.stringify([npcs, vocabGroups, grammar, ages, fills, orders, listenings, places]) + 'ほしぞらでんきコンビニラーメンすしおちゃおいしいさかなあまいカラオケきっさてんきっぷえききょうしつだい１かけっかもんだいきいてくださいごうかく！もういちどがんばってあいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもれんしゅうテストぶんぽうことば文')].join('');
+  await Promise.race([Promise.allSettled([500, 700].flatMap((w) => [document.fonts.load(`${w} 40px "Zen Maru Gothic"`, chars), document.fonts.load(`${w} 40px "Be Vietnam Pro"`, 'Đạt điểm')])), new Promise((r) => setTimeout(r, 6000))]);
+
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95;
+  let ratio = Math.min(devicePixelRatio, lite ? 1.6 : 2);
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(58, 1, 0.1, 700), city = buildCity(scene, lite), sky = buildSky(scene, city, lite), room = buildClassroom(), fx = fireworks(scene), drift = calm ? null : petals(scene, lite ? 90 : 220);
+  const setTime = (id) => { store.setting('time', id); sky.set(id); }; sky.set(store.get().settings.time);
+  const player = createPlayer(scene, camera, canvas, city.colliders, playerLooks[store.get().profile?.look ?? 0]);
+
+  const people = npcs.map((p) => { const c = makeCharacter(p.look), tag = nameTag(p.name + (p.suffix ?? 'さん')); c.root.position.set(p.pos[0], 0, p.pos[1]); c.root.rotation.y = p.pos[2]; tag.sprite.position.set(p.pos[0], (p.look.scale ?? 1) * 2 + 0.35, p.pos[1]); scene.add(c.root, tag.sprite); if (store.get().met.includes(p.id)) tag.done(); return { p, c, tag, x: p.pos[0], z: p.pos[1], r: 0.38, home: p.pos[2] }; });
+  // Người qua đường đi trên vỉa hè
+  const walkers = Array.from({ length: lite ? 5 : 10 }, (_, i) => { const n = npcs[(i * 3) % npcs.length].look, c = makeCharacter({ ...n, scale: 1, skirt: i % 3 === 0, style: ['short', 'long', 'bob', 'bun'][i % 4], coat: false, top: ['#8a96a8', '#c9826b', '#6d8f7b', '#b9a36c', '#76699a'][i % 5], bottom: '#3b3f4c' }); scene.add(c.root); return { c, axis: i % 2, side: i % 4 < 2 ? 9.6 : -9.6, p: i * 13 - 60, d: i % 3 ? 1 : -1, v: 1.3 + (i % 3) * 0.25, x: 0, z: 0, r: 0.35 }; });
+
+  // Mỗi từ là một chiếc đèn lồng đặt ở chỗ trống trong thị trấn
+  const free = (x, z) => !city.colliders.some((c) => x > c.x0 - 1.1 && x < c.x1 + 1.1 && z > c.z0 - 1.1 && z < c.z1 + 1.1) && !npcs.some((n) => Math.hypot(n.pos[0] - x, n.pos[1] - z) < 2.4) && !(Math.abs(x) < 6.8 || Math.abs(z) < 6.8) && Math.hypot(x - SCHOOL_DOOR.x, z - SCHOOL_DOOR.z) > 4;
+  const spots = []; let seed = 7; const rnd = () => ((seed = (seed * 48271) % 2147483647) / 2147483647);
+  for (let gap = 9; spots.length < words.length; gap *= 0.985) { const q = places[spots.length % (places.length - 1)], a = rnd() * 6.28, d = Math.sqrt(rnd()) * (q.r + 6), x = q.x + Math.cos(a) * d, z = q.z + Math.sin(a) * d; if (Math.abs(x) < 64 && z > -57 && z < 66 && free(x, z) && spots.every((s) => Math.hypot(s.x - x, s.z - z) > gap)) spots.push({ x, z }); }
+  let lanterns = words.map((w, i) => ({ w, ...spots[(i * 17) % words.length] })).filter((l) => !store.get().found.includes(l.w.id));
+  lanterns.forEach((l) => { l.g = wordLantern(l.w); l.g.position.set(l.x, 1.4, l.z); scene.add(l.g); });
+  const doorMark = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.8, 4), new THREE.MeshBasicMaterial({ color: '#e2492f' })); doorMark.rotation.x = Math.PI; scene.add(doorMark);
+
+  let mode = 'start', near = null, lesson = null, focus = null;
+  const swap = (fn) => { fade.classList.add('on'); setTimeout(() => { fn(); fade.classList.remove('on'); }, calm ? 0 : 320); };
+  const enterClass = () => { if (mode !== 'town') return; mode = 'busy'; player.enable(false); hud.prompt(''); swap(() => { hud.hud.hidden = true; mode = 'class'; lesson = openClass(ui, { board: room.board, onExit: exitClass, onPass: () => { setTime('night'); player.view(0.25, -0.06, 7); setTimeout(() => { fx.start(26); sfx('win'); hud.toast([Object.assign(document.createElement('b'), { textContent: 'おめでとう！ Chúc mừng bạn đã đạt bài 1' })], 7000); }, 900); } }); resize(); }); };
+  const exitClass = () => { lesson?.close(); lesson = null; mode = 'town'; hud.hud.hidden = false; player.enable(true); player.teleport(SCHOOL_DOOR.x, SCHOOL_DOOR.z + 5, 0); player.view(Math.PI * 0.86, 0.1, 9); resize(); };
+  const interact = () => {
+    if (mode !== 'town' || !near) return; if (near === 'door') return enterClass();
+    const n = near; mode = 'talk'; player.enable(false); hud.prompt(''); player.face(n); focus = n;
+    hud.talk(n.p, (ok) => { mode = 'town'; focus = null; player.enable(true); if (ok && store.add('met', n.p.id)) { n.tag.done(); sfx('pick'); hud.met(n.p); } });
+  };
+  const edit = () => { mode = 'start'; player.enable(false); hud.hud.hidden = true; startScreen(ui, begin); };
+  const cycleTime = () => { const i = TIMES.findIndex((x) => x.id === store.get().settings.time), n = TIMES[(i + 1) % TIMES.length]; setTime(n.id); hud.toast([n.vi], 1200); };
+  const hud = createHud(ui, { interact, cycleTime, edit }); hud.hud.hidden = true;
+  const begin = () => { player.setLook(playerLooks[store.get().profile.look]); mode = 'town'; hud.hud.hidden = false; player.enable(true); player.view(Math.PI + 0.75, 0.2, 7); say({ k: 'はじめまして。', v: 'f' }); hud.toast(['Đi tới người có thẻ tên trắng rồi ', lite ? 'chạm nút để nói chuyện' : 'nhấn E để nói chuyện'], 5200); };
+  addEventListener('keydown', (e) => { if (mode !== 'town' || e.repeat || document.querySelector('dialog') || e.ctrlKey || e.metaKey) return; if (e.code === 'KeyE') { e.preventDefault(); interact(); } if (e.code === 'KeyB') hud.notebook(); if (e.code === 'KeyT') cycleTime(); });
+
+  // Cần gạt cảm ứng
+  const knob = hud.stick.firstChild; let sid = null;
+  const joy = (e) => { const r = hud.stick.getBoundingClientRect(); let x = (e.clientX - r.left - r.width / 2) / (r.width / 2), y = (e.clientY - r.top - r.height / 2) / (r.height / 2); const d = Math.hypot(x, y); if (d > 1) { x /= d; y /= d; } player.joy.x = x; player.joy.y = y; knob.style.transform = `translate(${x * 34}px, ${y * 34}px)`; };
+  hud.stick.addEventListener('pointerdown', (e) => { if (mode !== 'town') return; sid = e.pointerId; hud.stick.setPointerCapture(sid); joy(e); }); hud.stick.addEventListener('pointermove', (e) => { if (e.pointerId === sid && mode === 'town') joy(e); });
+  for (const t of ['pointerup', 'pointercancel']) hud.stick.addEventListener(t, () => { sid = null; player.joy.x = player.joy.y = 0; knob.style.transform = ''; });
+
+  function resize() {
+    const W = innerWidth, H = innerHeight; renderer.setPixelRatio(ratio); renderer.setSize(W, H, false); camera.aspect = W / H; camera.fov = W < H ? 68 : 58; camera.updateProjectionMatrix();
+    if (lesson) { const r = lesson.panel.getBoundingClientRect(), side = r.width < W * 0.8; room.layout(W, H, side ? r.width : 0, side ? 0 : r.height); }
+  }
+  addEventListener('resize', resize); resize();
+
+  const ahead = new THREE.Vector3(); let last = performance.now(), T = 0, slow = 0, tick = 0;
+  renderer.setAnimationLoop((now) => {
+    const raw = (now - last) / 1000, dt = Math.min(0.05, raw); last = now; T += dt;
+    // Máy yếu: tự giảm độ phân giải
+    if (!document.hidden && raw < 0.5) { slow = raw > 0.028 ? slow + 1 : Math.max(0, slow - 1); if (slow > 90 && ratio > 0.8) { ratio = Math.max(0.8, ratio * 0.8); slow = 0; resize(); } }
+    if (mode === 'class') { room.update(dt, T); renderer.render(room.scene, room.camera); return; }
+    if (mode === 'start') { const a = T * 0.05 + 2.2; camera.position.set(Math.sin(a) * 62, 64, Math.cos(a) * 62); camera.lookAt(0, 4, 0); sky.update(new THREE.Vector3(), dt); } else { player.update(dt, T, [...people, ...walkers], focus); sky.update(player.pos, dt); }
+    const p = player.pos; city.update(dt, T, mode === 'start' ? null : p);
+    people.forEach((n) => { n.c.animate(dt, 0, T); const d = Math.hypot(p.x - n.x, p.z - n.z), want = d < 5 ? Math.atan2(p.x - n.x, p.z - n.z) : n.home, r = n.c.root.rotation; r.y += Math.atan2(Math.sin(want - r.y), Math.cos(want - r.y)) * Math.min(1, dt * 5); });
+    walkers.forEach((w) => { const block = Math.hypot(w.x - p.x, w.z - p.z) < 1.4 && mode !== 'start'; if (!block) w.p += w.v * w.d * dt; if (Math.abs(w.p) > 72) w.p = -72 * w.d; w.x = w.axis ? w.side : w.p; w.z = w.axis ? w.p : w.side; w.c.root.position.set(w.x, 0, w.z); w.c.root.rotation.y = w.axis ? (w.d > 0 ? 0 : Math.PI) : (w.d * Math.PI) / 2; w.c.animate(dt, block ? 0 : w.v * 1.4, T); });
+    lanterns = lanterns.filter((l) => { l.g.position.y = 1.4 + Math.sin(T * 1.8 + l.x) * 0.12; l.g.rotation.y = Math.atan2(camera.position.x - l.x, camera.position.z - l.z) - Math.PI / 2 + Math.sin(T * 1.2 + l.z) * 0.22; if (mode !== 'town' || Math.hypot(l.x - p.x, l.z - p.z) > 1.15) return true; scene.remove(l.g); l.g.traverse((o) => { o.geometry?.dispose(); o.material?.map?.dispose(); o.material?.dispose(); }); store.add('found', l.w.id); sfx('pick'); hud.word(l.w); say({ k: l.w.say ?? l.w.k, v: 'f' }); return false; });
+    doorMark.position.set(SCHOOL_DOOR.x, 3 + Math.sin(T * 2.4) * 0.2, SCHOOL_DOOR.z + 1.2); doorMark.rotation.y = T;
+    drift?.(dt, T, mode === 'start' ? { x: 0, z: 0 } : p); fx.update(dt, p, camera.getWorldDirection(ahead).setY(0).normalize());
+    if (mode === 'town') {
+      near = Math.hypot(p.x - SCHOOL_DOOR.x, p.z - SCHOOL_DOOR.z) < 3.4 ? 'door' : people.map((n) => [Math.hypot(p.x - n.x, p.z - n.z), n]).filter(([d]) => d < 2.6).sort((a, b) => a[0] - b[0])[0]?.[1] ?? null;
+      hud.prompt(near === 'door' ? 'Vào lớp học' : near ? `Nói chuyện với ${near.p.vi}` : '');
+      if (tick++ % 6 === 0) { hud.drawMap(p, player.ry, lanterns, store.get().met); hud.place(places.map((q) => [Math.hypot(p.x - q.x, p.z - q.z) / q.r, q]).filter(([d]) => d < 1).sort((a, b) => a[0] - b[0])[0]?.[1] ?? null); }
+    }
+    renderer.render(scene, camera);
+  });
+  startScreen(ui, begin); room.redraw(); document.body.classList.add('ready');
+  if (import.meta.env.DEV || new URLSearchParams(location.search).has('debug')) window.__game = { player, setTime, enterClass, fx, info: () => renderer.info.render, get lanterns() { return lanterns; }, get mode() { return mode; }, spots, city };
+}
+boot();

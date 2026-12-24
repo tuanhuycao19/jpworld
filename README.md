@@ -1,0 +1,35 @@
+# とうきょう さんぽ · Dạo phố học tiếng Nhật
+
+Thế giới 3D kiểu Nhật Bản làm bằng Three.js để học tiếng Nhật sơ cấp, phạm vi bài 1.
+
+- **Thị trấn**: ngã tư lớn, trường học, đại học, nhà ga, bệnh viện, ngân hàng, dãy cửa hàng, đền thờ, công viên; có ban ngày, hoàng hôn và ban đêm.
+- **Từ vựng**: 41 từ và cụm từ, học bằng thẻ hoặc nhặt đèn lồng ngoài phố.
+- **Ngữ pháp**: 7 mẫu câu kèm bài tập. Tám nhân vật để luyện hội thoại.
+- **Nghe**: dùng giọng tiếng Nhật của máy, hoặc file âm thanh đi kèm nếu máy không có.
+- **Kiểm tra**: 20 câu ngẫu nhiên, đạt từ 80 điểm, có phần xem lại câu sai.
+
+Lời giải thích, câu ví dụ, hội thoại, bài nghe, đề kiểm tra và nhân vật đều tự biên soạn. Dự án không liên kết với nhà xuất bản giáo trình nào.
+
+## Chạy trên máy
+
+```
+npm install
+npm run dev
+npm test
+npm run build
+```
+
+## Deploy
+
+`.github/workflows/deploy.yml` chạy test, build rồi đưa lên GitHub Pages. Lần đầu cần vào **Settings > Pages > Build and deployment > Source** và chọn **GitHub Actions**.
+
+## Sửa nội dung
+
+Bài học ở `src/data/lesson1.js`, hội thoại ở `src/data/npcs.js`. Khi đổi câu tiếng Nhật, tạo lại âm thanh:
+
+```
+pip install pyopenjtalk-plus lameenc numpy
+npm run speech:list && python scripts/gen_speech.py
+```
+
+Âm thanh tạo bằng Open JTalk với giọng HTS "Mei" (MMDAgent Project Team, Nagoya Institute of Technology, giấy phép CC BY 3.0).
