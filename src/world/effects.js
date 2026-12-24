@@ -6,7 +6,8 @@ export function petals(scene, count) {
   im.frustumCulled = false; scene.add(im);
   const P = Array.from({ length: count }, () => ({ x: Math.random() * 44 - 22, y: Math.random() * 10, z: Math.random() * 44 - 22, s: Math.random() * 6 })), o = new THREE.Object3D();
   const wrap = (v, c) => c + ((((v - c + 22) % 44) + 44) % 44) - 22;
-  return (dt, t, c) => { P.forEach((p, i) => { p.y -= dt * (0.6 + (i % 5) * 0.12); p.x += dt * (0.5 + Math.sin(t + p.s) * 0.5); if (p.y < 0) p.y = 10; o.position.set(wrap(p.x, c.x), p.y, wrap(p.z, c.z)); o.rotation.set(t * 1.3 + p.s, t + p.s, p.s); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }); im.instanceMatrix.needsUpdate = true; };
+  const step = (dt, t, c) => { P.forEach((p, i) => { p.y -= dt * (0.6 + (i % 5) * 0.12); p.x += dt * (0.5 + Math.sin(t + p.s) * 0.5); if (p.y < 0) p.y = 10; o.position.set(wrap(p.x, c.x), p.y, wrap(p.z, c.z)); o.rotation.set(t * 1.3 + p.s, t + p.s, p.s); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }); im.instanceMatrix.needsUpdate = true; };
+  step.mesh = im; return step;
 }
 // Đèn lồng từ vựng: chạm vào để nhặt từ
 export function wordLantern(word) {

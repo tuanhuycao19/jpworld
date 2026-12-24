@@ -1,7 +1,7 @@
 import { h, icon, jpText, line, playBtn } from './dom.js';
 import { words, vocabGroups, countries, jobs, intro } from '../data/lesson1.js';
 import { npcs } from '../data/npcs.js';
-import { places, SCHOOL_DOOR } from '../world/city.js';
+import { places, SCHOOL_DOOR, LED_SPOT } from '../world/city.js';
 import { shuffle, PASS } from '../lib/quiz.js';
 import { store } from '../lib/store.js';
 import { say, sfx, stop, hasDeviceVoice } from '../lib/audio.js';
@@ -70,7 +70,7 @@ export function createHud(root, api) {
   function settings() {
     const s = store.get().settings, tog = (k, t, sub) => h('label.switch', {}, h('span', {}, t, sub ? h('small', {}, sub) : null), h('input', { type: 'checkbox', checked: k === 'mute' ? !s.mute : s[k], onchange: (e) => store.setting(k, k === 'mute' ? !e.target.checked : e.target.checked) }));
     const d = sheet(root, 'Cài đặt', 'settings', [tog('romaji', 'Hiện romaji'), tog('vi', 'Hiện nghĩa tiếng Việt trong hội thoại'), tog('mute', 'Âm thanh hiệu ứng'), tog('device', 'Ưu tiên giọng đọc của máy', hasDeviceVoice() ? 'Tắt để dùng giọng đi kèm' : 'Máy này chưa có giọng tiếng Nhật nên đang dùng giọng đi kèm'),
-      h('h3', {}, 'Điều khiển'), h('p.keys', {}, 'Đi: W A S D hoặc phím mũi tên. Chạy: Shift. Nhảy: phím cách. Nói chuyện, vào cửa: E. Xoay góc nhìn: kéo chuột. Phóng to: cuộn.'), h('p.keys', {}, 'Trên điện thoại: cần gạt bên trái để đi, vuốt màn hình để xoay.'),
+      h('h3', {}, 'Điều khiển'), h('p.keys', {}, 'Đi: W A S D hoặc phím mũi tên. Chạy: Shift. Nhảy: phím cách. Nói chuyện, vào cửa: E. Xoay góc nhìn: kéo chuột. Phóng to: cuộn. Xem YouTube: chạm vào màn LED ở ngã tư lớn, hoặc đứng cạnh bục テレビ rồi nhấn E.'), h('p.keys', {}, 'Trên điện thoại: cần gạt bên trái để đi, vuốt màn hình để xoay.'),
       h('button.ghost', { type: 'button', onclick: () => { d.close(); api.edit(); } }, 'Đổi tên và trang phục'), h('button.ghost.danger', { type: 'button', onclick: () => { if (confirm('Xóa toàn bộ tiến độ học?')) { store.reset(); location.reload(); } } }, 'Xóa tiến độ')]);
   }
   return {
@@ -84,7 +84,7 @@ export function createHud(root, api) {
       for (const q of places) { g.fillStyle = q.color; g.globalAlpha = 0.24; g.beginPath(); g.arc(X(q.x), X(q.z), q.r * k * 0.7, 0, 7); g.fill(); } g.globalAlpha = 1;
       g.fillStyle = '#d99a1c'; for (const l of lanterns) { g.beginPath(); g.arc(X(l.x), X(l.z), 2.6, 0, 7); g.fill(); }
       for (const n of npcs) { g.fillStyle = met.includes(n.id) ? '#2c7a5b' : '#e2492f'; g.beginPath(); g.arc(X(n.pos[0]), X(n.pos[1]), 6, 0, 7); g.fill(); }
-      g.fillStyle = '#1f2a4d'; g.font = '700 24px "Zen Maru Gothic", sans-serif'; g.textAlign = 'center'; g.fillText('文', X(SCHOOL_DOOR.x), X(SCHOOL_DOOR.z) + 4);
+      g.fillStyle = '#1f2a4d'; g.font = '700 24px "Zen Maru Gothic", sans-serif'; g.textAlign = 'center'; g.fillText('文', X(SCHOOL_DOOR.x), X(SCHOOL_DOOR.z) + 4); g.fillStyle = '#d13c23'; g.beginPath(); g.roundRect(X(LED_SPOT.x) - 11, X(LED_SPOT.z) - 26, 22, 16, 4); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(X(LED_SPOT.x) - 3, X(LED_SPOT.z) - 23); g.lineTo(X(LED_SPOT.x) + 5, X(LED_SPOT.z) - 18); g.lineTo(X(LED_SPOT.x) - 3, X(LED_SPOT.z) - 13); g.fill();
       g.translate(X(p.x), X(p.z)); g.rotate(-ry); g.fillStyle = '#1f2a4d'; g.strokeStyle = '#fff'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(0, 12); g.lineTo(8, -8); g.lineTo(0, -4); g.lineTo(-8, -8); g.closePath(); g.stroke(); g.fill(); g.restore();
     },
   };

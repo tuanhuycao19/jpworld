@@ -1,5 +1,5 @@
 const KEY = 'tokyo-sanpo-v1';
-const fresh = () => ({ profile: null, met: [], found: [], known: [], grammar: [], listened: false, best: null, tries: 0, settings: { romaji: true, vi: true, mute: false, time: 'day', device: true } });
+const fresh = () => ({ profile: null, met: [], found: [], known: [], grammar: [], listened: false, best: null, tries: 0, videos: [], settings: { romaji: true, vi: true, mute: false, time: 'day', device: true } });
 let data = fresh();
 try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && typeof d === 'object') data = { ...data, ...d, settings: { ...data.settings, ...d.settings } }; } catch { /* dữ liệu hỏng: bắt đầu lại */ }
 const subs = new Set();

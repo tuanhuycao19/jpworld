@@ -2,7 +2,9 @@ import * as THREE from 'three';
 import '@fontsource/zen-maru-gothic/500.css'; import '@fontsource/zen-maru-gothic/700.css';
 import '@fontsource/be-vietnam-pro/400.css'; import '@fontsource/be-vietnam-pro/500.css'; import '@fontsource/be-vietnam-pro/700.css';
 import './style.css';
-import { buildCity, places, SCHOOL_DOOR } from './world/city.js';
+import { createLed } from './world/led.js';
+import { watchPanel } from './ui/watch.js';
+import { buildCity, places, SCHOOL_DOOR, LED_SPOT } from './world/city.js';
 import { buildSky, TIMES } from './world/sky.js';
 import { buildClassroom } from './world/classroom.js';
 import { makeCharacter, nameTag } from './world/characters.js';
@@ -20,9 +22,9 @@ const lite = matchMedia('(pointer: coarse)').matches, calm = matchMedia('(prefer
 
 async function boot() {
   let renderer;
-  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: !lite, powerPreference: 'high-performance' }); } catch { ui.textContent = 'Trình duyệt này không hỗ trợ WebGL nên không mở được thị trấn 3D. Hãy thử Chrome, Edge, Safari hoặc Firefox bản mới.'; ui.className = 'fatal'; return; }
+  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: !lite, alpha: true, powerPreference: 'high-performance' }); } catch { ui.textContent = 'Trình duyệt này không hỗ trợ WebGL nên không mở được thị trấn 3D. Hãy thử Chrome, Edge, Safari hoặc Firefox bản mới.'; ui.className = 'fatal'; return; }
   // Nạp đúng các ký tự dùng trên biển hiệu trước khi vẽ canvas
-  const chars = [...new Set(JSON.stringify([npcs, vocabGroups, grammar, ages, fills, orders, listenings, places]) + 'ほしぞらでんきコンビニラーメンすしおちゃおいしいさかなあまいカラオケきっさてんきっぷえききょうしつだい１かけっかもんだいきいてくださいごうかく！もういちどがんばってあいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもれんしゅうテストぶんぽうことば文')].join('');
+  const chars = [...new Set(JSON.stringify([npcs, vocabGroups, grammar, ages, fills, orders, listenings, places]) + 'ほしぞらでんきコンビニラーメンすしおちゃおいしいさかなあまいカラオケきっさてんきっぷえききょうしつだい１かけっかもんだいきいてくださいごうかく！もういちどがんばってテレビあいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもれんしゅうテストぶんぽうことば文')].join('');
   await Promise.race([Promise.allSettled([500, 700].flatMap((w) => [document.fonts.load(`${w} 40px "Zen Maru Gothic"`, chars), document.fonts.load(`${w} 40px "Be Vietnam Pro"`, 'Đạt điểm')])), new Promise((r) => setTimeout(r, 6000))]);
 
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95;
@@ -43,12 +45,27 @@ async function boot() {
   lanterns.forEach((l) => { l.g = wordLantern(l.w); l.g.position.set(l.x, 1.4, l.z); scene.add(l.g); });
   const doorMark = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.8, 4), new THREE.MeshBasicMaterial({ color: '#e2492f' })); doorMark.rotation.x = Math.PI; scene.add(doorMark);
 
+  let panel = null; const eye = new THREE.Vector3(), look = new THREE.Vector3();
+  const led = createLed(city.led, {
+    onTitle: (v, title) => { const vs = store.get().videos, i = vs.findIndex((x) => x.id === v.id && x.list === v.list); if (i < 0 || vs[i].title === title) return; store.set({ videos: vs.map((x, n) => (n === i ? { ...x, title } : x)) }); panel?.refresh(); panel?.status(`Đang phát: ${title}`); },
+    onError: (t) => (panel ? panel.status(t) : hud.toast([t])),
+  });
   let mode = 'start', near = null, lesson = null, focus = null;
   const swap = (fn) => { fade.classList.add('on'); setTimeout(() => { fn(); fade.classList.remove('on'); }, calm ? 0 : 320); };
-  const enterClass = () => { if (mode !== 'town') return; mode = 'busy'; player.enable(false); hud.prompt(''); swap(() => { hud.hud.hidden = true; mode = 'class'; lesson = openClass(ui, { board: room.board, onExit: exitClass, onPass: () => { setTime('night'); player.view(0.25, -0.06, 7); setTimeout(() => { fx.start(26); sfx('win'); hud.toast([Object.assign(document.createElement('b'), { textContent: 'おめでとう！ Chúc mừng bạn đã đạt bài 1' })], 7000); }, 900); } }); resize(); }); };
-  const exitClass = () => { lesson?.close(); lesson = null; mode = 'town'; hud.hud.hidden = false; player.enable(true); player.teleport(SCHOOL_DOOR.x, SCHOOL_DOOR.z + 5, 0); player.view(Math.PI * 0.86, 0.1, 9); resize(); };
+  const enterClass = () => { if (mode !== 'town') return; mode = 'busy'; led.pause(); player.enable(false); hud.prompt(''); swap(() => { hud.hud.hidden = true; mode = 'class'; lesson = openClass(ui, { board: room.board, onExit: exitClass, onPass: () => { setTime('night'); player.view(0.25, -0.06, 7); setTimeout(() => { fx.start(26); sfx('win'); hud.toast([Object.assign(document.createElement('b'), { textContent: 'おめでとう！ Chúc mừng bạn đã đạt bài 1' })], 7000); }, 900); } }); resize(); }); };
+  const exitClass = () => { lesson?.close(); lesson = null; mode = 'town'; led.resume(); hud.hud.hidden = false; player.enable(true); player.teleport(SCHOOL_DOOR.x, SCHOOL_DOOR.z + 5, 0); player.view(Math.PI * 0.86, 0.1, 9); resize(); };
+  const watch = () => { if (mode !== 'town') return; mode = 'watch'; player.enable(false); hud.prompt(''); hud.hud.hidden = true; if (drift) drift.mesh.visible = false; canvas.style.pointerEvents = 'none'; panel = watchPanel(ui, led, unwatch); };
+  const unwatch = () => { if (mode !== 'watch') return; panel.close(); panel = null; mode = 'town'; hud.hud.hidden = false; if (drift) drift.mesh.visible = true; canvas.style.pointerEvents = ''; document.activeElement?.blur(); window.focus(); player.enable(true); };
+  // Đưa camera ra trước màn LED, chừa chỗ cho bảng điều khiển phía dưới
+  const watchCamera = (dt) => {
+    const free = Math.max(0.3, 1 - (panel.bar.offsetHeight + 28) / innerHeight), k = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * 2, view = Math.max((led.H * 1.06) / free, (led.W * 1.04) / camera.aspect), a = calm ? 1 : 1 - Math.exp(-dt * 5);
+    eye.set(led.center.x, led.center.y - (view * (1 - free)) / 2, led.center.z + view / k); look.set(eye.x, eye.y, led.center.z); camera.position.lerp(eye, a); const q = camera.quaternion.clone(); camera.up.set(0, 1, 0); camera.lookAt(camera.position.x, camera.position.y, led.center.z); camera.quaternion.slerp(q, 1 - a);
+  };
+  const ray = new THREE.Raycaster(); let tap = null;
+  canvas.addEventListener('pointerdown', (e) => { tap = [e.clientX, e.clientY]; });
+  canvas.addEventListener('pointerup', (e) => { if (mode !== 'town' || !tap || Math.hypot(e.clientX - tap[0], e.clientY - tap[1]) > 8) return; ray.setFromCamera(new THREE.Vector2((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2), camera); if (ray.intersectObject(city.led).length) watch(); });
   const interact = () => {
-    if (mode !== 'town' || !near) return; if (near === 'door') return enterClass();
+    if (mode !== 'town' || !near) return; if (near === 'led') return watch(); if (near === 'door') return enterClass();
     const n = near; mode = 'talk'; player.enable(false); hud.prompt(''); player.face(n); focus = n;
     hud.talk(n.p, (ok) => { mode = 'town'; focus = null; player.enable(true); if (ok && store.add('met', n.p.id)) { n.tag.done(); sfx('pick'); hud.met(n.p); } });
   };
@@ -65,7 +82,7 @@ async function boot() {
   for (const t of ['pointerup', 'pointercancel']) hud.stick.addEventListener(t, () => { sid = null; player.joy.x = player.joy.y = 0; knob.style.transform = ''; });
 
   function resize() {
-    const W = innerWidth, H = innerHeight; renderer.setPixelRatio(ratio); renderer.setSize(W, H, false); camera.aspect = W / H; camera.fov = W < H ? 68 : 58; camera.updateProjectionMatrix();
+    const W = innerWidth, H = innerHeight; renderer.setPixelRatio(ratio); renderer.setSize(W, H, false); led.resize(W, H); camera.aspect = W / H; camera.fov = W < H ? 68 : 58; camera.updateProjectionMatrix();
     if (lesson) { const r = lesson.panel.getBoundingClientRect(), side = r.width < W * 0.8; room.layout(W, H, side ? r.width : 0, side ? 0 : r.height); }
   }
   addEventListener('resize', resize); resize();
@@ -76,7 +93,7 @@ async function boot() {
     // Máy yếu: tự giảm độ phân giải
     if (!document.hidden && raw < 0.5) { slow = raw > 0.028 ? slow + 1 : Math.max(0, slow - 1); if (slow > 90 && ratio > 0.8) { ratio = Math.max(0.8, ratio * 0.8); slow = 0; resize(); } }
     if (mode === 'class') { room.update(dt, T); renderer.render(room.scene, room.camera); return; }
-    if (mode === 'start') { const a = T * 0.05 + 2.2; camera.position.set(Math.sin(a) * 62, 64, Math.cos(a) * 62); camera.lookAt(0, 4, 0); sky.update(new THREE.Vector3(), dt); } else { player.update(dt, T, [...people, ...walkers], focus); sky.update(player.pos, dt); }
+    if (mode === 'start') { const a = T * 0.05 + 2.2; camera.position.set(Math.sin(a) * 62, 64, Math.cos(a) * 62); camera.lookAt(0, 4, 0); sky.update(new THREE.Vector3(), dt); } else if (mode === 'watch') { watchCamera(dt); sky.update(player.pos, dt); } else { player.update(dt, T, [...people, ...walkers], focus); sky.update(player.pos, dt); }
     const p = player.pos; city.update(dt, T, mode === 'start' ? null : p);
     people.forEach((n) => { n.c.animate(dt, 0, T); const d = Math.hypot(p.x - n.x, p.z - n.z), want = d < 5 ? Math.atan2(p.x - n.x, p.z - n.z) : n.home, r = n.c.root.rotation; r.y += Math.atan2(Math.sin(want - r.y), Math.cos(want - r.y)) * Math.min(1, dt * 5); });
     walkers.forEach((w) => { const block = Math.hypot(w.x - p.x, w.z - p.z) < 1.4 && mode !== 'start'; if (!block) w.p += w.v * w.d * dt; if (Math.abs(w.p) > 72) w.p = -72 * w.d; w.x = w.axis ? w.side : w.p; w.z = w.axis ? w.p : w.side; w.c.root.position.set(w.x, 0, w.z); w.c.root.rotation.y = w.axis ? (w.d > 0 ? 0 : Math.PI) : (w.d * Math.PI) / 2; w.c.animate(dt, block ? 0 : w.v * 1.4, T); });
@@ -84,13 +101,15 @@ async function boot() {
     doorMark.position.set(SCHOOL_DOOR.x, 3 + Math.sin(T * 2.4) * 0.2, SCHOOL_DOOR.z + 1.2); doorMark.rotation.y = T;
     drift?.(dt, T, mode === 'start' ? { x: 0, z: 0 } : p); fx.update(dt, p, camera.getWorldDirection(ahead).setY(0).normalize());
     if (mode === 'town') {
-      near = Math.hypot(p.x - SCHOOL_DOOR.x, p.z - SCHOOL_DOOR.z) < 3.4 ? 'door' : people.map((n) => [Math.hypot(p.x - n.x, p.z - n.z), n]).filter(([d]) => d < 2.6).sort((a, b) => a[0] - b[0])[0]?.[1] ?? null;
-      hud.prompt(near === 'door' ? 'Vào lớp học' : near ? `Nói chuyện với ${near.p.vi}` : '');
+      near = Math.hypot(p.x - SCHOOL_DOOR.x, p.z - SCHOOL_DOOR.z) < 3.4 ? 'door' : people.map((n) => [Math.hypot(p.x - n.x, p.z - n.z), n]).filter(([d]) => d < 2.6).sort((a, b) => a[0] - b[0])[0]?.[1] ?? (Math.hypot(p.x - LED_SPOT.x, p.z - LED_SPOT.z) < 2.8 ? 'led' : null);
+      hud.prompt(near === 'door' ? 'Vào lớp học' : near === 'led' ? 'Xem YouTube trên màn LED' : near ? `Nói chuyện với ${near.p.vi}` : '');
       if (tick++ % 6 === 0) { hud.drawMap(p, player.ry, lanterns, store.get().met); hud.place(places.map((q) => [Math.hypot(p.x - q.x, p.z - q.z) / q.r, q]).filter(([d]) => d < 1).sort((a, b) => a[0] - b[0])[0]?.[1] ?? null); }
     }
-    renderer.render(scene, camera);
+    // Càng xa màn hình tiếng càng nhỏ; đang nói chuyện thì hạ tiếng xuống
+    if (led.on) { const d = Math.hypot(p.x - led.center.x, p.z - led.center.z); led.volume(mode === 'watch' ? 100 : Math.max(0, 1 - d / 60) ** 1.5 * 80 * (mode === 'talk' ? 0.15 : 1)); }
+    renderer.render(scene, camera); led.render(camera);
   });
   startScreen(ui, begin); room.redraw(); document.body.classList.add('ready');
-  if (import.meta.env.DEV || new URLSearchParams(location.search).has('debug')) window.__game = { player, setTime, enterClass, fx, info: () => renderer.info.render, get lanterns() { return lanterns; }, get mode() { return mode; }, spots, city };
+  if (import.meta.env.DEV || new URLSearchParams(location.search).has('debug')) window.__game = { led, player, setTime, enterClass, fx, info: () => renderer.info.render, get lanterns() { return lanterns; }, get mode() { return mode; }, spots, city };
 }
 boot();

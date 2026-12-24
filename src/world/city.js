@@ -15,6 +15,7 @@ export const places = [
   { id: 'kousaten', jp: 'こうさてん', k: '交差点', vi: 'Ngã tư lớn', x: 0, z: 0, r: 13, color: '#444a5e' },
 ];
 export const SCHOOL_DOOR = new THREE.Vector3(-42, 0, -34.5);
+export const LED_SPOT = new THREE.Vector3(18.5, 0, -10.6);
 export const BOUND = 70;
 
 export function buildCity(scene, lite) {
@@ -82,7 +83,8 @@ export function buildCity(scene, lite) {
   });
   const screenCanvas = canvasTexture(512, 320, () => {});
   const screen = new THREE.Mesh(new THREE.PlaneGeometry(10.5, 6.5), new THREE.MeshBasicMaterial({ map: screenCanvas })); screen.position.set(12.42, 14, -21); screen.rotation.y = -Math.PI / 2; scene.add(screen);
-  const screen2 = screen.clone(); screen2.position.set(20, 14, -14.92); screen2.rotation.y = 0; scene.add(screen2);
+  const led = new THREE.Mesh(new THREE.PlaneGeometry(12.8, 7.2), screen.material); led.position.set(20, 12.6, -14.86); scene.add(led); B.box('#1c1f2a', 13.4, 7.8, 0.12, 20, 8.7, -14.98);
+  B.at(LED_SPOT.x, LED_SPOT.z, 0, () => { B.box('#2b2d42', 0.9, 1.05, 0.5, 0, 0, 0); B.add(new THREE.BoxGeometry(1.1, 0.08, 0.7), '#e2492f', 0, 1.12, 0, 0.35); B.solid(0.9, 0.5, 0, 0, 1.2); sign('テレビ', 0.8, 0.36, 0, 0.7, 0.26, 0, { bg: '#fff', fg: '#e2492f' }); });
   const ads = [['こんにちは', 'Xin chào'], ['はじめまして', 'Rất vui được gặp'], ['わたしは がくせいです', 'Tôi là sinh viên'], ['どうぞ よろしく', 'Mong được giúp đỡ']];
   let ad = -1;
   anim.push((dt, t) => {
@@ -254,7 +256,7 @@ export function buildCity(scene, lite) {
 
   B.build(scene);
   return {
-    colliders: B.colliders, cars,
+    colliders: B.colliders, cars, led,
     update: (dt, t, p) => anim.forEach((f) => f(dt, t, p)),
     setNight(n) { F.forEach((m) => { m.emissiveIntensity = n * 0.95; }); glow.forEach((m) => { m.emissiveIntensity = 0.15 + n * 1.6; }); mount.material.color.setScalar(1 - n * 0.78); },
   };
