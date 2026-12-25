@@ -30,6 +30,7 @@ export function createPlayer(scene, camera, canvas, colliders, look) {
   return {
     pos, joy, get ry() { return ry; }, get speed() { return speed; },
     enable(v) { enabled = v; if (!v) { keys.clear(); joy.x = joy.y = 0; } },
+    stop() { keys.clear(); },
     setLook(l) { scene.remove(ch.root); ch = makeCharacter(l); scene.add(ch.root); },
     face(p) { ry = Math.atan2(p.x - pos.x, p.z - pos.z); },
     teleport(x, z, a) { pos.set(x, 0, z); ry = a; yaw = a; }, view(a, b, d) { yaw = a; pitch = b; dist = cur = d; },

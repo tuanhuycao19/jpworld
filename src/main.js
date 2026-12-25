@@ -3,6 +3,7 @@ import '@fontsource/zen-maru-gothic/500.css'; import '@fontsource/zen-maru-gothi
 import '@fontsource/be-vietnam-pro/400.css'; import '@fontsource/be-vietnam-pro/500.css'; import '@fontsource/be-vietnam-pro/700.css';
 import './style.css';
 import { createLed } from './world/led.js';
+import { createBrowser } from './ui/browser.js';
 import { watchPanel } from './ui/watch.js';
 import { buildCity, places, SCHOOL_DOOR, LED_SPOT } from './world/city.js';
 import { buildSky, TIMES } from './world/sky.js';
@@ -55,13 +56,15 @@ async function boot() {
   });
   const music = createMusic((t) => { if (mode === 'town') hud.track(t); }); let zone = null;
   // Tắt nhạc khi làm bài nghe, làm bài thi hoặc khi nghe thấy video trên màn LED
-  const musicScale = () => (mode === 'class' ? (document.querySelector('.listen') || document.body.classList.contains('exam') ? 0 : 0.45) : mode === 'watch' || (led.on && Math.hypot(player.pos.x - led.center.x, player.pos.z - led.center.z) < 50) ? 0 : mode === 'talk' ? 0.4 : 1);
+  // Đang mở cửa sổ nghe nhạc thì nhường tiếng hoàn toàn
+  const browser = createBrowser(document.body, { onChange: () => { if (browser.open && !browser.mini) player.stop(); } });
+  const musicScale = () => (browser.open ? 0 : mode === 'class' ? (document.querySelector('.listen') || document.body.classList.contains('exam') ? 0 : 0.45) : mode === 'watch' || (led.on && Math.hypot(player.pos.x - led.center.x, player.pos.z - led.center.z) < 50) ? 0 : mode === 'talk' ? 0.4 : 1);
   document.addEventListener('visibilitychange', () => { if (document.hidden) music.hush(); });
   let mode = 'start', near = null, lesson = null, focus = null;
   const swap = (fn) => { fade.classList.add('on'); setTimeout(() => { fn(); fade.classList.remove('on'); }, calm ? 0 : 320); };
-  const enterClass = () => { if (mode !== 'town') return; mode = 'busy'; led.pause(); player.enable(false); hud.prompt(''); swap(() => { hud.hud.hidden = true; mode = 'class'; lesson = openClass(ui, { board: room.board, onExit: exitClass, onPass: () => { setTime('night'); player.view(0.25, -0.06, 7); setTimeout(() => { fx.start(26); sfx('win'); hud.toast([Object.assign(document.createElement('b'), { textContent: 'おめでとう！ Chúc mừng bạn đã đạt bài 1' })], 7000); }, 900); } }); resize(); }); };
+  const enterClass = () => { if (mode !== 'town') return; browser.minimize(true); mode = 'busy'; led.pause(); player.enable(false); hud.prompt(''); swap(() => { hud.hud.hidden = true; mode = 'class'; lesson = openClass(ui, { board: room.board, onExit: exitClass, onPass: () => { setTime('night'); player.view(0.25, -0.06, 7); setTimeout(() => { fx.start(26); sfx('win'); hud.toast([Object.assign(document.createElement('b'), { textContent: 'おめでとう！ Chúc mừng bạn đã đạt bài 1' })], 7000); }, 900); } }); resize(); }); };
   const exitClass = () => { lesson?.close(); lesson = null; mode = 'town'; led.resume(); hud.hud.hidden = false; player.enable(true); player.teleport(SCHOOL_DOOR.x, SCHOOL_DOOR.z + 5, 0); player.view(Math.PI * 0.86, 0.1, 9); resize(); };
-  const watch = () => { if (mode !== 'town') return; mode = 'watch'; player.enable(false); hud.prompt(''); hud.hud.hidden = true; if (drift) drift.mesh.visible = false; canvas.style.pointerEvents = 'none'; panel = watchPanel(ui, led, unwatch); };
+  const watch = () => { if (mode !== 'town') return; browser.minimize(true); mode = 'watch'; player.enable(false); hud.prompt(''); hud.hud.hidden = true; if (drift) drift.mesh.visible = false; canvas.style.pointerEvents = 'none'; panel = watchPanel(ui, led, unwatch); };
   const unwatch = () => { if (mode !== 'watch') return; panel.close(); panel = null; mode = 'town'; hud.hud.hidden = false; if (drift) drift.mesh.visible = true; canvas.style.pointerEvents = ''; document.activeElement?.blur(); window.focus(); player.enable(true); };
   // Đưa camera ra trước màn LED, chừa chỗ cho bảng điều khiển phía dưới
   const watchCamera = (dt) => {
@@ -78,9 +81,9 @@ async function boot() {
   };
   const edit = () => { mode = 'start'; player.enable(false); hud.hud.hidden = true; startScreen(ui, begin); };
   const cycleTime = () => { const i = TIMES.findIndex((x) => x.id === store.get().settings.time), n = TIMES[(i + 1) % TIMES.length]; setTime(n.id); hud.toast([n.vi], 1200); };
-  const hud = createHud(ui, { interact, cycleTime, edit }); hud.hud.hidden = true;
+  const hud = createHud(ui, { browser: () => browser.toggle(), interact, cycleTime, edit }); hud.hud.hidden = true;
   const begin = () => { player.setLook(playerLooks[store.get().profile.look]); mode = 'town'; hud.hud.hidden = false; player.enable(true); player.view(Math.PI + 0.75, 0.2, 7); say({ k: 'はじめまして。', v: 'f' }); hud.toast(['Đi tới người có thẻ tên trắng rồi ', lite ? 'chạm nút để nói chuyện' : 'nhấn E để nói chuyện'], 5200); };
-  addEventListener('keydown', (e) => { if (mode !== 'town' || e.repeat || document.querySelector('dialog') || e.ctrlKey || e.metaKey) return; if (e.code === 'KeyE') { e.preventDefault(); interact(); } if (e.code === 'KeyB') hud.notebook(); if (e.code === 'KeyT') cycleTime(); if (e.code === 'KeyM') { const v = !store.get().settings.music; store.setting('music', v); hud.toast([v ? 'Đã bật nhạc' : 'Đã tắt nhạc'], 1200); } });
+  addEventListener('keydown', (e) => { if (mode !== 'town' || e.repeat || document.querySelector('dialog') || e.target.closest?.('input, select') || e.ctrlKey || e.metaKey) return; if (e.code === 'KeyE') { e.preventDefault(); interact(); } if (e.code === 'KeyB') hud.notebook(); if (e.code === 'KeyT') cycleTime(); if (e.code === 'KeyN') browser.toggle(); if (e.code === 'KeyM') { const v = !store.get().settings.music; store.setting('music', v); hud.toast([v ? 'Đã bật nhạc' : 'Đã tắt nhạc'], 1200); } });
 
   // Cần gạt cảm ứng
   const knob = hud.stick.firstChild; let sid = null;
@@ -118,6 +121,6 @@ async function boot() {
     renderer.render(scene, camera); led.render(camera);
   });
   startScreen(ui, begin); room.redraw(); document.body.classList.add('ready');
-  if (import.meta.env.DEV || new URLSearchParams(location.search).has('debug')) window.__game = { music, led, player, setTime, enterClass, fx, info: () => renderer.info.render, get lanterns() { return lanterns; }, get mode() { return mode; }, spots, city };
+  if (import.meta.env.DEV || new URLSearchParams(location.search).has('debug')) window.__game = { music, browser, led, player, setTime, enterClass, fx, info: () => renderer.info.render, get lanterns() { return lanterns; }, get mode() { return mode; }, spots, city };
 }
 boot();

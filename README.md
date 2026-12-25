@@ -7,6 +7,7 @@ Thế giới 3D kiểu Nhật Bản làm bằng Three.js để học tiếng Nh�
 - **Ngữ pháp**: 7 mẫu câu kèm bài tập. Tám nhân vật để luyện hội thoại.
 - **Nghe**: dùng giọng tiếng Nhật của máy, hoặc file âm thanh đi kèm nếu máy không có.
 - **Hai quán cà phê hư cấu**: やまかぜコーヒー (cà phê phin) và ほしねこカフェ (espresso), đi vào trong được.
+- **Nghe NhacCuaTui**: cửa sổ nhúng trang nhaccuatui.com, người chơi tự bấm phát trên trang.
 - **Tàu vòng**: một đoàn tàu sáu toa chạy trên cao quanh thành phố và dừng ở nhà ga.
 - **Màn LED**: xem YouTube ở ngã tư lớn bằng cách dán link video, Shorts hoặc danh sách phát.
 - **Kiểm tra**: 20 câu ngẫu nhiên, đạt từ 80 điểm, có phần xem lại câu sai.
