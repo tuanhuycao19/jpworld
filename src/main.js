@@ -54,7 +54,7 @@ async function boot() {
   for (let gap = 9; spots.length < words.length; gap *= 0.985) { const q = places[spots.length % (places.length - 1)], a = rnd() * 6.28, d = Math.sqrt(rnd()) * (q.r + 6), x = q.x + Math.cos(a) * d, z = q.z + Math.sin(a) * d; if (Math.abs(x) < 64 && z > -57 && z < 66 && free(x, z) && spots.every((s) => Math.hypot(s.x - x, s.z - z) > gap)) spots.push({ x, z }); }
   let lanterns = words.map((w, i) => ({ w, ...spots[(i * 17) % words.length] })).filter((l) => !store.get().found.includes(l.w.id));
   lanterns.forEach((l) => { l.g = wordLantern(l.w); l.g.position.set(l.x, 1.4, l.z); town.add(l.g); });
-  const doorMark = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.8, 4), new THREE.MeshBasicMaterial({ color: '#e2492f' })); doorMark.rotation.x = Math.PI; town.add(doorMark);
+  const doorMark = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.8, 4), new THREE.MeshBasicMaterial({ color: '#e2492f' })); doorMark.rotation.x = Math.PI; town.add(doorMark); const gateMark = new THREE.Mesh(new THREE.ConeGeometry(0.7, 1.3, 4), new THREE.MeshBasicMaterial({ color: '#f0b63c' })); gateMark.rotation.x = Math.PI; town.add(gateMark);
 
   let panel = null; const eye = new THREE.Vector3(), look = new THREE.Vector3();
   const led = createLed(city.led, {
@@ -142,7 +142,7 @@ async function boot() {
     people.forEach((n) => { n.c.animate(dt, 0, T); const d = Math.hypot(p.x - n.x, p.z - n.z), want = d < 5 ? Math.atan2(p.x - n.x, p.z - n.z) : n.home, r = n.c.root.rotation; r.y += Math.atan2(Math.sin(want - r.y), Math.cos(want - r.y)) * Math.min(1, dt * 5); });
     walkers.forEach((w) => { const block = Math.hypot(w.x - p.x, w.z - p.z) < 1.4 && mode !== 'start'; if (!block) w.p += w.v * w.d * dt; if (Math.abs(w.p) > 72) w.p = -72 * w.d; w.x = w.axis ? w.side : w.p; w.z = w.axis ? w.p : w.side; w.c.root.position.set(w.x, 0, w.z); w.c.root.rotation.y = w.axis ? (w.d > 0 ? 0 : Math.PI) : (w.d * Math.PI) / 2; w.c.animate(dt, block ? 0 : w.v * 1.4, T); });
     lanterns = lanterns.filter((l) => { l.g.position.y = 1.4 + Math.sin(T * 1.8 + l.x) * 0.12; l.g.rotation.y = Math.atan2(camera.position.x - l.x, camera.position.z - l.z) - Math.PI / 2 + Math.sin(T * 1.2 + l.z) * 0.22; if (mode !== 'town' || Math.hypot(l.x - p.x, l.z - p.z) > 1.15) return true; town.remove(l.g); l.g.traverse((o) => { o.geometry?.dispose(); o.material?.map?.dispose(); o.material?.dispose(); }); store.add('found', l.w.id); sfx('pick'); hud.word(l.w); say({ k: l.w.say ?? l.w.k, v: 'f' }); return false; });
-    doorMark.position.set(SCHOOL_DOOR.x, 3 + Math.sin(T * 2.4) * 0.2, SCHOOL_DOOR.z + 1.2); doorMark.rotation.y = T;
+    doorMark.position.set(SCHOOL_DOOR.x, 3 + Math.sin(T * 2.4) * 0.2, SCHOOL_DOOR.z + 1.2); doorMark.rotation.y = T; gateMark.position.set(PARK_GATE.x, 5.9 + Math.sin(T * 2.4) * 0.25, PARK_GATE.z); gateMark.rotation.y = T;
     drift?.(dt, T, mode === 'start' ? { x: 0, z: 0 } : p); fx.update(dt, p, camera.getWorldDirection(ahead).setY(0).normalize());
     if (mode === 'town') {
       near = Math.hypot(p.x - SCHOOL_DOOR.x, p.z - SCHOOL_DOOR.z) < 3.4 ? 'door' : Math.hypot(p.x - PARK_GATE.x, p.z - PARK_GATE.z) < 2 ? 'gate' : people.map((n) => [Math.hypot(p.x - n.x, p.z - n.z), n]).filter(([d]) => d < 2.6).sort((a, b) => a[0] - b[0])[0]?.[1] ?? (Math.hypot(p.x - LED_SPOT.x, p.z - LED_SPOT.z) < 2.8 ? 'led' : null);

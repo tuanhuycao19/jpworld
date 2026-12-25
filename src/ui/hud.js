@@ -39,6 +39,7 @@ export function createHud(root, api) {
   const place = h('div.station', { 'aria-live': 'polite' }), goal = h('button.goal', { type: 'button', onclick: () => notebook('goal') }), prompt = h('button.prompt', { type: 'button', hidden: true, onclick: () => api.interact() }), toast = h('div.toast', { role: 'status' }), map = h('canvas.map', { width: 264, height: 264, role: 'img', 'aria-label': 'Bản đồ nhỏ' });
   const stick = h('div.stick', { 'aria-hidden': 'true' }, h('i')), hud = h('div.hud', {}, place, h('div.tools', {}, h('button.iconbtn', { type: 'button', 'aria-label': 'Nghe nhạc trên nhaccuatui.com', title: 'Nghe nhạc trên nhaccuatui.com (N)', onclick: () => api.browser() }, icon('note')), h('button.iconbtn', { type: 'button', 'aria-label': 'Sổ tay', title: 'Sổ tay (B)', onclick: () => notebook() }, icon('book')), h('button.iconbtn', { type: 'button', 'aria-label': 'Đổi thời gian trong ngày', title: 'Đổi thời gian (T)', onclick: () => api.cycleTime() }, icon('sun')), h('button.iconbtn', { type: 'button', 'aria-label': 'Cài đặt', title: 'Cài đặt', onclick: settings }, icon('gear'))), goal, map, stick, prompt, toast);
   root.append(hud); let timer, curPlace, talking = null, curPrompt = '';
+  const goText = h('span', {}, 'Khu lái xe'), go = h('button.travel', { type: 'button', title: 'Đi tới khu lái xe hoặc về thị trấn (G)', onclick: (e) => { e.currentTarget.blur(); api.travel(); } }, icon('car'), goText), goLabel = (t) => { if (goText.textContent !== t) goText.textContent = t; }; hud.append(go);
   const g = map.getContext('2d');
   const nextGoal = (s) => { if (s.met.length < npcs.length) return `Làm quen với mọi người: ${s.met.length}/${npcs.length}`; if ((s.best ?? 0) < PASS) return 'Vào trường học và làm bài kiểm tra'; if (s.found.length < words.length) return `Nhặt đèn lồng từ vựng: ${s.found.length}/${words.length}`; return 'Bạn đã hoàn thành bài 1'; };
   store.on((s) => { goal.replaceChildren(h('small', {}, 'Việc tiếp theo'), h('b', {}, nextGoal(s))); document.body.classList.toggle('no-romaji', !s.settings.romaji); document.body.classList.toggle('no-vi', !s.settings.vi); });
@@ -85,8 +86,9 @@ export function createHud(root, api) {
     met(p) { show([h('b', {}, `Đã nhận danh thiếp của ${p.vi}`), h('span', {}, `Mẫu câu: ${p.point}`)]); },
     prompt(t) { if (t === curPrompt) return; curPrompt = t; prompt.hidden = !t; if (t) prompt.replaceChildren(h('kbd', {}, 'E'), t); },
     place(p) { if (p === curPlace) return; curPlace = p; if (!p) { place.classList.remove('on'); return; } const n = places.indexOf(p), side = (d) => (n < 0 ? '' : places[(n + places.length + d) % places.length].jp); place.style.setProperty('--line', p.color); place.replaceChildren(h('b', { lang: 'ja' }, p.jp), h('span', {}, h('i', { lang: 'ja' }, side(-1)), h('em', {}, p.vi), h('i', { lang: 'ja' }, side(1)))); place.classList.add('on'); },
-    drawPark(p, ry, cars) { drawParkMap(g, 264, p, ry, cars); },
+    drawPark(p, ry, cars) { goLabel('Về thị trấn'); drawParkMap(g, 264, p, ry, cars); },
     drawMap(p, ry, lanterns, met, train) {
+      goLabel('Khu lái xe');
       const S = 264, k = S / 150, X = (v) => S / 2 + v * k; g.clearRect(0, 0, S, S); g.save(); g.beginPath(); g.roundRect(0, 0, S, S, 28); g.clip(); g.fillStyle = '#efe8d8'; g.fillRect(0, 0, S, S); g.fillStyle = '#fff'; g.fillRect(X(-6), 0, 12 * k, S); g.fillRect(0, X(-6), S, 12 * k);
       g.strokeStyle = '#27376b'; g.lineWidth = 4; g.beginPath(); g.roundRect(X(-HALF), X(-HALF), HALF * 2 * k, HALF * 2 * k, RADIUS * k); g.stroke();
       for (const q of places) { g.fillStyle = q.color; g.globalAlpha = 0.24; g.beginPath(); g.arc(X(q.x), X(q.z), q.r * k * 0.7, 0, 7); g.fill(); } g.globalAlpha = 1;

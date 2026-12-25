@@ -10,7 +10,7 @@ Thế giới 3D kiểu Nhật Bản làm bằng Three.js để học tiếng Nh�
 - **Nghe NhacCuaTui**: cửa sổ nhúng trang nhaccuatui.com, người chơi tự bấm phát trên trang.
 - **Tàu vòng**: một đoàn tàu sáu toa chạy trên cao quanh thành phố và dừng ở nhà ga.
 - **Màn LED**: xem YouTube ở ngã tư lớn bằng cách dán link video, Shorts hoặc danh sách phát.
-- **Khu lái xe** (ドライブパーク): khu riêng rộng khoảng 390 × 280 m, vào qua cổng cạnh ngã tư lớn hoặc phím G. Chín loại xe ngồi lên lái được (xe thể thao, cảnh sát, địa hình, tải nhỏ kei, buýt, cứu hỏa, mô tô, go-kart, công thức), đường đua 1,1 km có bấm giờ, sân drift, dốc nhảy, khu địa hình.
+- **Khu lái xe** (ドライブパーク): khu riêng rộng khoảng 390 × 280 m, vào bằng nút Khu lái xe phía trên bản đồ nhỏ, qua cổng cạnh ngã tư lớn hoặc phím G. Chín loại xe ngồi lên lái được (xe thể thao, cảnh sát, địa hình, tải nhỏ kei, buýt, cứu hỏa, mô tô, go-kart, công thức), đường đua 1,1 km có bấm giờ, sân drift, dốc nhảy, khu địa hình.
 - **Kiểm tra**: 20 câu ngẫu nhiên, đạt từ 80 điểm, có phần xem lại câu sai.
 
 Lời giải thích, câu ví dụ, hội thoại, bài nghe, đề kiểm tra và nhân vật đều tự biên soạn. Dự án không liên kết với nhà xuất bản giáo trình nào.
