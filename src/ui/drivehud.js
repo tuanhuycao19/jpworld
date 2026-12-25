@@ -19,6 +19,12 @@ export function createDriveHud(root, api) {
   };
 }
 
+// Khi làm khách đi taxi: chỉ có nút xin xuống và đổi góc nhìn
+export function createRideHud(root, api) {
+  const off = h('span', {}, 'Xuống xe'), el = h('div.drive', { hidden: true }, h('div.dlap.ridebar', {}, h('span', {}, h('b', { lang: 'ja' }, 'タクシー'), ' Bạn là khách, cứ ngồi ngắm phố. Kéo để nhìn quanh')), h('div.dbtns', {}, h('button.dbtn.out', { type: 'button', title: 'Xin xuống xe (E)', onclick: (e) => { e.currentTarget.blur(); api.off(); } }, h('kbd', {}, 'E'), off), h('button.dbtn', { type: 'button', title: 'Đổi góc nhìn (C)', onclick: (e) => { e.currentTarget.blur(); api.camera(); } }, h('kbd', {}, 'C'), 'Góc nhìn')));
+  root.append(el); return { show(on) { el.hidden = !on; off.textContent = 'Xuống xe'; document.body.classList.toggle('riding', on); }, asked() { off.textContent = 'Sắp dừng…'; } };
+}
+
 // Bản đồ nhỏ của khu lái xe
 let base;
 export function drawParkMap(g, S, p, ry, cars) {

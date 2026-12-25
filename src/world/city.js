@@ -284,22 +284,23 @@ export function buildCity(scene, lite) {
     B.at(x, z, ry, () => { B.box('#2a2f38', 2, 0.75, 0.4, 0, 4.9, 0); [['#39c98b', 'go'], ['#f0b63c', 'mid'], ['#e2492f', 'stop']].forEach(([c, k], i) => { const m = new THREE.MeshBasicMaterial({ color: c }); const o = new THREE.Mesh(new THREE.CircleGeometry(0.24, 16), m); o.position.set((i - 1) * 0.62, 5.27, 0.21).applyMatrix4(B.m); o.rotation.y = ry; scene.add(o); lights.push({ m, c: new THREE.Color(c), k, axis }); }); });
   }
   const cars = [];
-  const car = (c, axis, dir, off, taxi) => {
+  const taxis = [], signal = { x: 'go', z: 'stop' }, car = (c, axis, dir, off) => {
     const K = new Batch(), glassC = '#1d2935'; K.round(c, 1.86, 0.62, 4.2, 0.2, 0, 0.36, 0); K.round(glassC, 1.6, 0.72, 2.35, 0.24, 0, 0.88, -0.25); K.round(c, 1.5, 0.12, 1.75, 0.06, 0, 1.53, -0.3);
     for (const x of [-0.79, 0.79]) { K.box(c, 0.05, 0.62, 0.1, x, 0.92, -0.3); K.round(c, 0.2, 0.15, 0.12, 0.05, x * 1.24, 0.98, 0.72); K.box('#c9ccd0', 0.03, 0.04, 0.22, x * 1.185, 0.76, -0.05); K.box('#c9ccd0', 0.03, 0.04, 0.22, x * 1.185, 0.76, -1); K.box('#15171b', 0.02, 0.5, 0.02, x * 1.18, 0.42, -0.45); }
-    K.box('#22252b', 1.88, 0.16, 4.1, 0, 0.3, 0); K.box('#22252b', 1.1, 0.16, 0.05, 0, 0.56, 2.09); if (taxi) K.round('#ffd35c', 0.62, 0.22, 0.26, 0.06, 0, 1.64, -0.3);
+    K.box('#22252b', 1.88, 0.16, 4.1, 0, 0.3, 0); K.box('#22252b', 1.1, 0.16, 0.05, 0, 0.56, 2.09);
     for (const z of [2.12, -2.12]) K.box('#f7f7f2', 0.42, 0.17, 0.03, 0, 0.4, z); for (const x of [-0.66, 0.66]) { K.round('#fff7da', 0.38, 0.17, 0.08, 0.03, x, 0.68, 2.07); K.round('#c92a26', 0.36, 0.17, 0.08, 0.03, x, 0.7, -2.07); }
     for (const x of [-0.84, 0.84]) for (const z of [-1.3, 1.3]) { K.add(new THREE.CylinderGeometry(0.35, 0.35, 0.24, 22), '#17181b', x, 0.35, z, 0, 0, Math.PI / 2); K.add(new THREE.CylinderGeometry(0.2, 0.2, 0.26, 12), '#b9bec4', x, 0.35, z, 0, 0, Math.PI / 2); K.add(new THREE.CylinderGeometry(0.06, 0.06, 0.28, 8), '#5b6067', x, 0.35, z, 0, 0, Math.PI / 2); }
     const g = new THREE.Group(); K.build(g, { rough: 0.28 }); scene.add(g); cars.push({ g, axis, dir, p: off, v: 7, lane: axis === 'x' ? dir * -3 : dir * 3 });
   };
-  car('#e2492f', 'x', 1, -60); car('#f4f1ea', 'x', 1, -20, true); car('#3d6ea8', 'x', -1, 50); car('#f0b63c', 'x', -1, 15, true); car('#4f7f5a', 'z', 1, -45); car('#dfe3e8', 'z', 1, 30); car('#7a4c8c', 'z', -1, 55); car('#2f3a52', 'z', -1, -10);
+  car('#e2492f', 'x', 1, -60);  car('#3d6ea8', 'x', -1, 50); car('#4f7f5a', 'z', 1, -45); car('#dfe3e8', 'z', 1, 30); car('#7a4c8c', 'z', -1, 55); car('#2f3a52', 'z', -1, -10);
   anim.push((dt, t, player) => {
     const c = t % 30, st = { x: c < 9 ? 'go' : c < 11 ? 'mid' : 'stop', z: c > 12 && c < 20 ? 'go' : c >= 20 && c < 22 ? 'mid' : 'stop' };
-    lights.forEach((l) => l.m.color.copy(l.c).multiplyScalar(st[l.axis] === l.k ? 1.1 : 0.16));
+    signal.x = st.x; signal.z = st.z; lights.forEach((l) => l.m.color.copy(l.c).multiplyScalar(st[l.axis] === l.k ? 1.1 : 0.16));
     for (const k of cars) {
       const s = k.p * k.dir, stop = -13.5 - s; let gap = 99;
       if (st[k.axis] !== 'go' && stop > -0.5) gap = Math.max(0, stop);
       for (const o of cars) if (o !== k && o.axis === k.axis && o.dir === k.dir) { const d = o.p * o.dir - s; if (d > 0) gap = Math.min(gap, d - 6.5); }
+      for (const o of taxis) { const a = (k.axis === 'x' ? o.x : o.z) * k.dir - s, b = Math.abs((k.axis === 'x' ? o.z : o.x) - k.lane); if (a > 0 && b < 2.4) gap = Math.min(gap, a - 6.5); }
       if (player) { const a = (k.axis === 'x' ? player.x : player.z) * k.dir - s, b = Math.abs((k.axis === 'x' ? player.z : player.x) - k.lane); if (a > 0 && b < 1.9) gap = Math.min(gap, a - 4); }
       const target = gap > 12 ? 8 : Math.max(0, gap * 0.7); k.v += (target - k.v) * Math.min(1, dt * 4); k.p += k.v * k.dir * dt; if (k.p * k.dir > 100) k.p = -100 * k.dir;
       k.g.position.set(k.axis === 'x' ? k.p : k.lane, 0.02, k.axis === 'x' ? k.lane : k.p); k.g.rotation.y = k.axis === 'x' ? (k.dir * Math.PI) / 2 : k.dir > 0 ? 0 : Math.PI;
@@ -316,7 +317,7 @@ export function buildCity(scene, lite) {
   buildCafes(B, scene, sign, glow, anim);
   B.build(scene, { ground: true });
   return {
-    colliders: B.colliders, cars, led, train, mount,
+    colliders: B.colliders, cars, taxis, signal, led, train, mount,
     update: (dt, t, p) => anim.forEach((f) => f(dt, t, p)),
     setNight(n) { F.forEach((m) => { m.emissiveIntensity = n * 0.95; }); glow.forEach((m) => { m.emissiveIntensity = 0.15 + n * 1.6; }); halo.material.opacity = n * 0.75; pool.material.opacity = n * 0.42; halo.visible = pool.visible = n > 0; mount.material.color.setScalar(1 - n * 0.78); },
   };

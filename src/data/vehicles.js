@@ -12,4 +12,6 @@ export const VEHICLES = [
   { id: 'kart', jp: 'ゴーカート', vi: 'Xe go-kart', accel: 8.5, top: 30, brake: 14, grip: 1.45, base: 1.12, half: 0.55, steer: 0.5, off: 0.2, mass: 0.25, gears: 1, helmet: '#f0b63c', hull: [[0.5, 0.62], [-0.45, 0.62]], seat: { x: 0, y: 0.2, z: -0.28, scale: 0.78, legs: 1.5, arms: 1.15, lean: -0.12 }, eye: [0, 0.98, -0.18], cam: [4.2, 1.3], sound: { base: 95, span: 260, type: 'square' } },
   { id: 'formula', jp: 'フォーミュラカー', vi: 'Xe công thức', accel: 15, top: 78, brake: 22, grip: 1.75, base: 3.2, half: 0.8, steer: 0.42, off: 0.08, mass: 0.8, gears: 8, helmet: '#2f6fb3', hull: [[2.1, 0.9], [0.7, 0.85], [-0.7, 0.85], [-1.8, 0.92]], seat: { x: 0, y: 0.2, z: -0.18, scale: 0.68, legs: 1.52, arms: 1.25, lean: -0.22 }, eye: [0, 0.94, -0.12], cam: [5.8, 1.45], sound: { base: 110, span: 560, type: 'sawtooth' } },
 ];
+// Taxi trong thị trấn: người chơi chỉ ngồi ghế sau, tài xế tự lái
+export const TAXI = { id: 'taxi', jp: 'タクシー', vi: 'Taxi', seat: { x: 0.36, y: 0.5, z: -0.9, scale: 0.76, legs: 1.45, arms: 0.55 }, driver: { x: -0.38, y: 0.5, z: -0.05, scale: 0.78, legs: 1.4, arms: 1.25 }, eye: [0.46, 1.23, -0.7] };
 export const vehicleById = (id) => VEHICLES.find((v) => v.id === id);

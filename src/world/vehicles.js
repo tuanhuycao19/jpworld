@@ -51,6 +51,19 @@ function car(r, o) {
   return { B, C, belt, roof, W, top, mid };
 }
 
+// Thân sedan bốn cửa, dùng cho xe cảnh sát và taxi
+function sedan(r, P, D, colour, seats, seats2) {
+  const { K } = r;
+  const { W } = car(r, { paint: P, colour, z0: -2.36, z1: 2.36, sill: 0.22, W: [[-2.36, 0.74], [-2.2, 0.86], [-1.5, 0.915], [1.4, 0.915], [2.1, 0.86], [2.28, 0.79], [2.36, 0.7]], top: [[-2.36, 0.93], [-2.2, 0.99], [-1.5, 1.01], [1.1, 0.965], [1.6, 0.93], [2.15, 0.84], [2.36, 0.7]], shoulder: [[-2.36, 0.09], [0, 0.11], [2.36, 0.1]], axles: [1.42, -1.38], r: 0.335, arch: 0.385, flare: 0.02,
+    cab: { z: [-1.78, -1.0, 0.32, 1.18], W: [[-1.78, 0.7], [-1, 0.785], [0.4, 0.8], [1.18, 0.76]], belt: [[-1.78, 0.99], [1.18, 0.96]], roof: 1.5, tumble: 0.3, pillars: [[-0.22, 0.09], [-1.02, 0.06]], quarter: -1.25, fast: 0.6 }, doors: [[0.86, 0.02], [-0.22, 0], [-1.1, -0.14]], beltline: '#c9ced4', seats, seats2, seatX: 0.38, seatY: 0.45, seatZ: 0.02, bench: -0.86, floor: 0.27, dashZ: 0.76, track: 0.79, tyre: 0.22, rim: { rim: 0.66, spokes: 10, color: '#c3c8ce' } });
+  K.round('trim', '#0d0e10', 0.82, 0.17, 0.05, 0.03, 0, 0.64, 2.35); for (let i = 0; i < 5; i++) K.box('metal', '#c9ced4', 0.78, 0.01, 0.03, 0, 0.58 + i * 0.03, 2.375); K.torus('metal', '#e6c258', 0.05, 0.012, 0, 0.64, 2.39, 0, 0, PI * 2, 5); K.round('trim', '#0d0e10', 1.1, 0.12, 0.05, 0.03, 0, 0.34, 2.34); K.round('metal', '#c9ced4', 1.3, 0.02, 0.02, 0.008, 0, 0.42, 2.37);
+  K.pair((s) => { K.round('trim', '#0d0e10', 0.34, 0.15, 0.2, 0.05, s * 0.6, 0.66, 2.29, 0, s * 0.3); for (const i of [0, 1]) { K.cyl(r.head, '#fff', 0.052, 0.052, 0.04, 'z', s * (0.52 + i * 0.13), 0.66, 2.408 - i * 0.04, 20); K.torus('metal', '#dfe4e8', 0.055, 0.008, s * (0.52 + i * 0.13), 0.66, 2.424 - i * 0.04); } K.round(r.turn, '#fff', 0.06, 0.09, 0.08, 0.02, s * 0.815, 0.685, 2.13); K.cyl(r.head, '#fff', 0.04, 0.04, 0.03, 'z', s * 0.62, 0.34, 2.33);
+    K.round(r.tail, '#fff', 0.36, 0.14, 0.06, 0.03, s * 0.6, 0.8, -2.34, 0, -s * 0.18); K.round(r.rev, '#fff', 0.1, 0.05, 0.02, 0.01, s * 0.52, 0.77, -2.375); K.round(r.turn, '#fff', 0.1, 0.05, 0.02, 0.01, s * 0.68, 0.77, -2.35, 0, -s * 0.18); K.cyl('metal', '#c9ced4', 0.035, 0.035, 0.12, 'z', s * 0.55, 0.24, -2.36);
+  });
+  K.round('trim', '#0d0e10', 1.0, 0.08, 0.04, 0.02, 0, 0.36, -2.36); K.round('metal', '#c9ced4', 0.6, 0.024, 0.02, 0.01, 0, 0.86, -2.365);
+  return W;
+}
+
 const BUILD = {
   sports(r) {
     const { K } = r, P = '#d3201f';
@@ -68,17 +81,22 @@ const BUILD = {
     plates(r, 'さくら 86', 2.262, 0.4, -2.22, 0.5); K.ball('metal', '#e8c35a', 0.035, 0, top(2.0) + 0.0, 2.02, 1, 0.3, 1.2);
   },
   patrol(r) {
-    const { K } = r, P = '#f3f4f2', D = '#15171b';
-    const { W } = car(r, { paint: P, colour: (zone, k) => (zone === 'side' && k < 5 ? D : zone === 'front' || zone === 'rear' ? (k < 3 ? D : P) : P), z0: -2.36, z1: 2.36, sill: 0.22, W: [[-2.36, 0.74], [-2.2, 0.86], [-1.5, 0.915], [1.4, 0.915], [2.1, 0.86], [2.28, 0.79], [2.36, 0.7]], top: [[-2.36, 0.93], [-2.2, 0.99], [-1.5, 1.01], [1.1, 0.965], [1.6, 0.93], [2.15, 0.84], [2.36, 0.7]], shoulder: [[-2.36, 0.09], [0, 0.11], [2.36, 0.1]], axles: [1.42, -1.38], r: 0.335, arch: 0.385, flare: 0.02,
-      cab: { z: [-1.78, -1.0, 0.32, 1.18], W: [[-1.78, 0.7], [-1, 0.785], [0.4, 0.8], [1.18, 0.76]], belt: [[-1.78, 0.99], [1.18, 0.96]], roof: 1.5, tumble: 0.3, pillars: [[-0.22, 0.09], [-1.02, 0.06]], quarter: -1.25, fast: 0.6 }, doors: [[0.86, 0.02], [-0.22, 0], [-1.1, -0.14]], beltline: '#c9ced4', seats: '#2d3340', seats2: '#3a4252', seatX: 0.38, seatY: 0.45, seatZ: 0.02, bench: -0.86, floor: 0.27, dashZ: 0.76, track: 0.79, tyre: 0.22, rim: { rim: 0.66, spokes: 10, color: '#c3c8ce' } });
-    K.round('trim', '#0d0e10', 0.82, 0.17, 0.05, 0.03, 0, 0.64, 2.35); for (let i = 0; i < 5; i++) K.box('metal', '#c9ced4', 0.78, 0.01, 0.03, 0, 0.58 + i * 0.03, 2.375); K.torus('metal', '#e6c258', 0.05, 0.012, 0, 0.64, 2.39, 0, 0, PI * 2, 5); K.round('trim', '#0d0e10', 1.1, 0.12, 0.05, 0.03, 0, 0.34, 2.34); K.round('metal', '#c9ced4', 1.3, 0.02, 0.02, 0.008, 0, 0.42, 2.37);
-    K.pair((s) => { K.round('trim', '#0d0e10', 0.34, 0.15, 0.2, 0.05, s * 0.6, 0.66, 2.29, 0, s * 0.3); for (const i of [0, 1]) { K.cyl(r.head, '#fff', 0.052, 0.052, 0.04, 'z', s * (0.52 + i * 0.13), 0.66, 2.408 - i * 0.04, 20); K.torus('metal', '#dfe4e8', 0.055, 0.008, s * (0.52 + i * 0.13), 0.66, 2.424 - i * 0.04); } K.round(r.turn, '#fff', 0.06, 0.09, 0.08, 0.02, s * 0.815, 0.685, 2.13); K.cyl(r.head, '#fff', 0.04, 0.04, 0.03, 'z', s * 0.62, 0.34, 2.33);
-      K.round(r.tail, '#fff', 0.36, 0.14, 0.06, 0.03, s * 0.6, 0.8, -2.34, 0, -s * 0.18); K.round(r.rev, '#fff', 0.1, 0.05, 0.02, 0.01, s * 0.52, 0.77, -2.375); K.round(r.turn, '#fff', 0.1, 0.05, 0.02, 0.01, s * 0.68, 0.77, -2.35, 0, -s * 0.18); K.cyl('metal', '#c9ced4', 0.035, 0.035, 0.12, 'z', s * 0.55, 0.24, -2.36);
-      r.sign('さんぽ けいさつ', 1.5, 0.2, s * (W(0) + 0.006), 0.66, 0.32, s * HALF, { bg: D, fg: '#ffffff' }); K.cyl('trim', '#17181b', 0.006, 0.004, 0.7, 'y', s * 0.4, 1.4, -1.55, 6); });
-    K.round('trim', '#0d0e10', 1.0, 0.08, 0.04, 0.02, 0, 0.36, -2.36); K.round('metal', '#c9ced4', 0.6, 0.024, 0.02, 0.01, 0, 0.86, -2.365);
+    const { K } = r, P = '#f3f4f2', D = '#15171b', W = sedan(r, P, D, (zone, k) => (zone === 'side' && k < 5 ? D : zone === 'front' || zone === 'rear' ? (k < 3 ? D : P) : P), '#2d3340', '#3a4252');
+    K.pair((s) => { r.sign('さんぽ けいさつ', 1.5, 0.2, s * (W(0) + 0.006), 0.66, 0.32, s * HALF, { bg: D, fg: '#ffffff' }); K.cyl('trim', '#17181b', 0.006, 0.004, 0.7, 'y', s * 0.4, 1.4, -1.55, 6); });
     // Dàn đèn nóc
     K.round('trim', '#17181b', 1.2, 0.05, 0.26, 0.02, 0, 1.55, -0.2); K.round('metal', '#aab2ba', 0.24, 0.12, 0.2, 0.03, 0, 1.62, -0.2); for (let i = 0; i < 2; i++) for (const s of [-1, 1]) r.beacon('#ff2418', s * (0.27 + i * 0.21), 1.635, -0.2, 0.19, (s > 0 ? 0 : 0.5) + i * 0.25); r.sign('たまち 7', 0.7, 0.32, 0, 1.512, -0.72, PI, { bg: P, fg: D }, -HALF);
     plates(r, 'まち 1-10', 2.39, 0.47, -2.375, 0.6);
+  },
+  taxi(r) {
+    const { K } = r, P = '#f3b72e', D = '#1f2a4d', W = sedan(r, P, D, (zone, k) => (zone === 'side' && k === 3 ? D : P), '#4a4038', '#f4f1ea');
+    K.pair((s) => { r.sign('タクシー', 0.95, 0.24, s * (W(0.3) + 0.008), 0.55, 0.32, s * HALF, { bg: P, fg: D }); for (let i = 0; i < 22; i++) K.box('trim', i % 2 ? '#f7f5ee' : D, 0.006, 0.035, 0.1, s * (W(0) + 0.004), 0.415 + (i % 2) * 0.0, -0.92 + i * 0.1); });
+    // Tấm phủ ghế trắng, đèn nóc, bảng báo xe trống
+    K.round('trim', '#f7f5ee', 0.27, 0.19, 0.11, 0.04, -0.38, 1.17, -0.33, -0.1); K.round('trim', '#f7f5ee', 1.36, 0.3, 0.16, 0.05, 0, 0.93, -1.15, -0.2);
+    const lamp = (text, w, h, x, y, z, ry, o) => { const m = r.sign(text, w, h, x, y, z, ry, o); m.material.emissive.set('#ffffff'); m.material.emissiveMap = m.material.map; m.material.emissiveIntensity = 0.15; return m; };
+    K.round('trim', '#f7f5ee', 0.72, 0.24, 0.24, 0.08, 0, 1.63, -0.3); K.round('trim', D, 0.8, 0.04, 0.3, 0.015, 0, 1.515, -0.3); const top = [0, PI].map((ry) => lamp('タクシー', 0.6, 0.17, 0, 1.635, -0.3 + (ry ? -0.123 : 0.123), ry, { bg: '#fffaf0', fg: '#d13c23' }));
+    K.round('trim', '#0b0c0e', 0.34, 0.13, 0.03, 0.01, 0.36, 1.06, 0.79); const board = [['くうしゃ', '#ff5a3c'], ['じっしゃ', '#5fe08f']].map(([t, fg]) => lamp(t, 0.31, 0.1, 0.36, 1.06, 0.807, 0, { bg: '#0b0c0e', fg }));
+    r.vacant = (yes, night) => { board[0].visible = yes; board[1].visible = !yes; board.forEach((m) => { m.material.emissiveIntensity = 1.2; }); top.forEach((m) => { m.material.emissiveIntensity = yes ? 0.15 + night * 1.1 : 0.05; }); };
+    plates(r, 'さんぽ 5-55', 2.39, 0.47, -2.375, 0.6);
   },
   offroad(r) {
     const { K } = r, P = '#4d6b45', L = '#17181b';
