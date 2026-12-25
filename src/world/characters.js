@@ -58,6 +58,9 @@ export function makeCharacter(l) {
   let phase = 0;
   return {
     root, body, head,
+    // Tư thế ngồi lái: legs, arms là góc đưa tới trước; splay là độ dang chân (mô tô)
+    sit({ legs: a, arms: b, splay = 0.06, lean = 0 }) { body.position.y = 0; legs.forEach((g, i) => g.rotation.set(-a, 0, (i ? 1 : -1) * splay)); arms.forEach((g, i) => g.rotation.set(-b, 0, (i ? -1 : 1) * 0.1)); head.rotation.set(-lean * 0.7, 0, 0); },
+    stand() { root.scale.setScalar(l.scale ?? 1); legs.forEach((g) => g.rotation.set(0, 0, 0)); arms.forEach((g, i) => g.rotation.set(0, 0, i ? 0.12 : -0.12)); head.rotation.set(0, 0, 0); },
     animate(dt, speed, t) {
       phase += dt * (3 + speed * 1.6);
       const k = Math.min(1, speed / 3), a = Math.sin(phase) * 0.75 * k;

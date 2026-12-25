@@ -20,6 +20,7 @@ export const places = [
 ];
 export const SCHOOL_DOOR = new THREE.Vector3(-42, 0, -34.5);
 export const LED_SPOT = new THREE.Vector3(18.5, 0, -10.6);
+export const PARK_GATE = new THREE.Vector3(-18.6, 0, -11);
 export const BOUND = 70;
 
 // Cụm hoa hoặc lá có bề mặt gồ ghề
@@ -305,10 +306,17 @@ export function buildCity(scene, lite) {
     }
   });
 
+  // Cổng sang khu lái xe
+  B.at(PARK_GATE.x, PARK_GATE.z, 0, () => {
+    for (const s of [-1, 1]) { B.box('#1f2a4d', 0.4, 3.3, 0.4, s * 1.75, 0, 0); B.box('#f0b63c', 0.46, 0.2, 0.46, s * 1.75, 0, 0); B.solid(0.5, 0.5, s * 1.75, 0, 4); for (let i = 0; i < 5; i++) B.box(i % 2 ? '#1c1f2a' : '#f7f5ee', 0.42, 0.22, 0.42, s * 1.75, 1.9 + i * 0.22, 0); }
+    B.box('#1f2a4d', 4.3, 1.05, 0.34, 0, 3.2, 0); for (let i = 0; i < 18; i++) for (const r of [0, 1]) B.box((i + r) % 2 ? '#1c1f2a' : '#f7f5ee', 0.239, 0.16, 0.36, -2.03 + i * 0.239, 4.25 + r * 0.16, 0); for (const ry of [0, Math.PI]) sign('ドライブパーク', 4, 0.86, 0, 3.72, ry ? -0.18 : 0.18, ry, { bg: '#d13c23', fg: '#fff', sub: 'Khu lái xe' });
+    B.add(new THREE.CylinderGeometry(1.3, 1.3, 0.03, 32), '#f0b63c', 0, 0.045, 0); B.add(new THREE.CylinderGeometry(1.1, 1.1, 0.04, 32), '#1f2a4d', 0, 0.045, 0);
+  });
+
   buildCafes(B, scene, sign, glow, anim);
   B.build(scene, { ground: true });
   return {
-    colliders: B.colliders, cars, led, train,
+    colliders: B.colliders, cars, led, train, mount,
     update: (dt, t, p) => anim.forEach((f) => f(dt, t, p)),
     setNight(n) { F.forEach((m) => { m.emissiveIntensity = n * 0.95; }); glow.forEach((m) => { m.emissiveIntensity = 0.15 + n * 1.6; }); halo.material.opacity = n * 0.75; pool.material.opacity = n * 0.42; halo.visible = pool.visible = n > 0; mount.material.color.setScalar(1 - n * 0.78); },
   };

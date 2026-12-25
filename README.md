@@ -10,6 +10,7 @@ Thế giới 3D kiểu Nhật Bản làm bằng Three.js để học tiếng Nh�
 - **Nghe NhacCuaTui**: cửa sổ nhúng trang nhaccuatui.com, người chơi tự bấm phát trên trang.
 - **Tàu vòng**: một đoàn tàu sáu toa chạy trên cao quanh thành phố và dừng ở nhà ga.
 - **Màn LED**: xem YouTube ở ngã tư lớn bằng cách dán link video, Shorts hoặc danh sách phát.
+- **Khu lái xe** (ドライブパーク): khu riêng rộng khoảng 390 × 280 m, vào qua cổng cạnh ngã tư lớn hoặc phím G. Chín loại xe ngồi lên lái được (xe thể thao, cảnh sát, địa hình, tải nhỏ kei, buýt, cứu hỏa, mô tô, go-kart, công thức), đường đua 1,1 km có bấm giờ, sân drift, dốc nhảy, khu địa hình.
 - **Kiểm tra**: 20 câu ngẫu nhiên, đạt từ 80 điểm, có phần xem lại câu sai.
 
 Lời giải thích, câu ví dụ, hội thoại, bài nghe, đề kiểm tra và nhân vật đều tự biên soạn. Dự án không liên kết với nhà xuất bản giáo trình nào.
@@ -22,6 +23,12 @@ npm run dev
 npm test
 npm run build
 ```
+
+## Lái xe
+
+W A S D hoặc phím mũi tên để lái, phím cách là phanh tay, E lên và xuống xe, C đổi góc nhìn, H còi, L đèn, F còi hụ, R đặt lại xe. Trên điện thoại dùng cần gạt và các nút trên màn hình.
+
+Thông số từng xe ở `src/data/vehicles.js`, vật lý ở `src/lib/drive.js`, đường đua và địa hình ở `src/lib/track.js`, mô hình xe ở `src/world/vehicles.js`.
 
 ## Deploy
 

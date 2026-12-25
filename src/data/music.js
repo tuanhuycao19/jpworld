@@ -12,6 +12,7 @@ export const LICENSE_URL = { 'CC BY 4.0': 'https://creativecommons.org/licenses/
 export const MOODS = { day: ['shinrin', 'hotsprings'], night: ['arukas', 'hotsprings'], shops: ['kawarayu'], shrine: ['sakura', 'discipline'], study: ['discipline', 'shinrin'] };
 export function moodFor({ mode, place, time }) {
   if (mode === 'class') return 'study';
+  if (place === 'park') return time === 'day' ? 'shops' : 'night';
   if (place === 'jinja') return 'shrine';
   if (place === 'mise') return 'shops';
   return time === 'day' ? 'day' : 'night';
