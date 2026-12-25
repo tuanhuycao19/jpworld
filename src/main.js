@@ -8,6 +8,7 @@ import { buildCity, places, SCHOOL_DOOR, LED_SPOT } from './world/city.js';
 import { buildSky, TIMES } from './world/sky.js';
 import { buildClassroom } from './world/classroom.js';
 import { makeCharacter, nameTag } from './world/characters.js';
+import { CAFES } from './world/cafes.js';
 import { petals, wordLantern, fireworks } from './world/effects.js';
 import { createPlayer } from './world/player.js';
 import { createHud, startScreen, playerLooks } from './ui/hud.js';
@@ -24,7 +25,7 @@ async function boot() {
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: !lite, alpha: true, powerPreference: 'high-performance' }); } catch { ui.textContent = 'Trình duyệt này không hỗ trợ WebGL nên không mở được thị trấn 3D. Hãy thử Chrome, Edge, Safari hoặc Firefox bản mới.'; ui.className = 'fatal'; return; }
   // Nạp đúng các ký tự dùng trên biển hiệu trước khi vẽ canvas
-  const chars = [...new Set(JSON.stringify([npcs, vocabGroups, grammar, ages, fills, orders, listenings, places]) + 'ほしぞらでんきコンビニラーメンすしおちゃおいしいさかなあまいカラオケきっさてんきっぷえききょうしつだい１かけっかもんだいきいてくださいごうかく！もういちどがんばってテレビあいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもれんしゅうテストぶんぽうことば文')].join('');
+  const chars = [...new Set(JSON.stringify([npcs, vocabGroups, grammar, ages, fills, orders, listenings, places]) + 'ほしぞらでんきコンビニラーメンすしおちゃおいしいさかなあまいカラオケきっさてんきっぷえききょうしつだい１かけっかもんだいきいてくださいごうかく！もういちどがんばってテレビ' + JSON.stringify(CAFES) + 'メニュー0123456789えんあいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもれんしゅうテストぶんぽうことば文')].join('');
   await Promise.race([Promise.allSettled([500, 700].flatMap((w) => [document.fonts.load(`${w} 40px "Zen Maru Gothic"`, chars), document.fonts.load(`${w} 40px "Be Vietnam Pro"`, 'Đạt điểm')])), new Promise((r) => setTimeout(r, 6000))]);
 
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95;

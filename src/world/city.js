@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Batch } from './batch.js';
+import { buildCafes } from './cafes.js';
 import { buildRailway, createTrain } from './train.js';
 import { facade, signMaterial, canvasTexture, grainy, glowTexture, JP } from './textures.js';
 
@@ -13,6 +14,8 @@ export const places = [
   { id: 'jinja', jp: 'じんじゃ', k: '神社', vi: 'Đền thờ', x: -44, z: 50, r: 24, color: '#c8402f' },
   { id: 'kouen', jp: 'こうえん', k: '公園', vi: 'Công viên', x: 22, z: 50, r: 14, color: '#5c9a3a' },
   { id: 'mise', jp: 'みせ', k: '店', vi: 'Dãy cửa hàng', x: -34, z: 10, r: 19, color: '#d07a1f' },
+  { id: 'yamakaze', jp: 'やまかぜ コーヒー', k: '喫茶店', vi: 'Cà phê phin Yamakaze', x: 21, z: -40, r: 9, color: '#2f4a7a' },
+  { id: 'hoshineko', jp: 'ほしねこ カフェ', k: '喫茶店', vi: 'Cà phê Hoshineko', x: 20, z: 32, r: 9, color: '#6b3558' },
   { id: 'kousaten', jp: 'こうさてん', k: '交差点', vi: 'Ngã tư lớn', x: 0, z: 0, r: 13, color: '#444a5e' },
 ];
 export const SCHOOL_DOOR = new THREE.Vector3(-42, 0, -34.5);
@@ -222,7 +225,7 @@ export function buildCity(scene, lite) {
   mg.setAttribute('color', new THREE.BufferAttribute(mc, 3)); const mount = new THREE.Mesh(mg, new THREE.MeshBasicMaterial({ vertexColors: true, fog: false })); mount.position.set(-190, 46, -330); scene.add(mount);
 
   // --- Cây hoa anh đào ---
-  const trees = [[-60, -17], [-52, -17], [-32, -17], [-25, -17], [-60, -33], [-24, -33], [-12.5, 34], [-12.5, 42], [-12.5, 58], [-12.5, 66], [-26, 40], [-38, 40], [-48, 38], [-26, 58], [-46, 62], [-54, 66], [-20, 64], [-44, 30], [34, 40], [34, 50], [34, 62], [13, 38], [13, 60], [33, -24], [40, -20], [55, -20], [62, -26], [13, -40], [13, -50], [-13, -40], [-13, -52], [-13, -64]];
+  const trees = [[-60, -17], [-52, -17], [-32, -17], [-25, -17], [-60, -33], [-24, -33], [-12.5, 34], [-12.5, 42], [-12.5, 58], [-12.5, 66], [-26, 40], [-38, 40], [-48, 38], [-26, 58], [-46, 62], [-54, 66], [-20, 64], [-44, 30], [34, 40], [34, 50], [34, 62], [13, 38], [13, 60], [33, -24], [40, -20], [55, -20], [62, -26], [13, -32.5], [13, -50], [-13, -40], [-13, -52], [-13, -64]];
   const blossoms = [], q = new THREE.Quaternion();
   for (const [x, z] of trees) {
     const s = 0.85 + R() * 0.45; B.cyl('#5d4038', 0.14 * s, 0.28 * s, 2.8 * s, x, 0, z, 7); B.add(new THREE.CylinderGeometry(0.07, 0.13, 1.8 * s, 5), '#5d4038', x + 0.5 * s, 2.8 * s, z, 0, 0, -0.7); B.add(new THREE.CylinderGeometry(0.07, 0.13, 1.8 * s, 5), '#5d4038', x - 0.5 * s, 2.7 * s, z, 0, 0, 0.7); B.solid(0.7, 0.7, x, z, 3);
@@ -302,6 +305,7 @@ export function buildCity(scene, lite) {
     }
   });
 
+  buildCafes(B, scene, sign, glow, anim);
   B.build(scene, { ground: true });
   return {
     colliders: B.colliders, cars, led, train,
