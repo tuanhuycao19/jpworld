@@ -6,6 +6,7 @@ import { HALF, RADIUS } from '../lib/loop.js';
 import { shuffle, PASS } from '../lib/quiz.js';
 import { store } from '../lib/store.js';
 import { say, sfx, stop, hasDeviceVoice } from '../lib/audio.js';
+import { TRACKS, LICENSE_URL } from '../data/music.js';
 import { romaji } from '../lib/romaji.js';
 
 const fullName = (p) => p.name + (p.suffix ?? 'さん');
@@ -70,11 +71,14 @@ export function createHud(root, api) {
   }
   function settings() {
     const s = store.get().settings, tog = (k, t, sub) => h('label.switch', {}, h('span', {}, t, sub ? h('small', {}, sub) : null), h('input', { type: 'checkbox', checked: k === 'mute' ? !s.mute : s[k], onchange: (e) => store.setting(k, k === 'mute' ? !e.target.checked : e.target.checked) }));
-    const d = sheet(root, 'Cài đặt', 'settings', [tog('romaji', 'Hiện romaji'), tog('vi', 'Hiện nghĩa tiếng Việt trong hội thoại'), tog('mute', 'Âm thanh hiệu ứng'), tog('device', 'Ưu tiên giọng đọc của máy', hasDeviceVoice() ? 'Tắt để dùng giọng đi kèm' : 'Máy này chưa có giọng tiếng Nhật nên đang dùng giọng đi kèm'),
+    const d = sheet(root, 'Cài đặt', 'settings', [tog('romaji', 'Hiện romaji'), tog('vi', 'Hiện nghĩa tiếng Việt trong hội thoại'), tog('music', 'Nhạc nền', 'Bật tắt nhanh bằng phím M'), h('label.switch', {}, h('span', {}, 'Âm lượng nhạc'), h('input.range', { type: 'range', min: 0, max: 1, step: 0.05, value: s.musicVolume, oninput: (e) => store.setting('musicVolume', +e.target.value) })), tog('mute', 'Âm thanh hiệu ứng'), tog('device', 'Ưu tiên giọng đọc của máy', hasDeviceVoice() ? 'Tắt để dùng giọng đi kèm' : 'Máy này chưa có giọng tiếng Nhật nên đang dùng giọng đi kèm'),
       h('h3', {}, 'Điều khiển'), h('p.keys', {}, 'Đi: W A S D hoặc phím mũi tên. Chạy: Shift. Nhảy: phím cách. Nói chuyện, vào cửa: E. Xoay góc nhìn: kéo chuột. Phóng to: cuộn. Xem YouTube: chạm vào màn LED ở ngã tư lớn, hoặc đứng cạnh bục テレビ rồi nhấn E.'), h('p.keys', {}, 'Trên điện thoại: cần gạt bên trái để đi, vuốt màn hình để xoay.'),
+      h('details.credits', {}, h('summary', {}, 'Nguồn nhạc'), h('ul', {}, Object.values(TRACKS).map((t) => h('li', {}, h('a', { href: t.src, target: '_blank', rel: 'noopener' }, t.title), ' của ', t.link ? h('a', { href: t.link, target: '_blank', rel: 'noopener' }, t.by) : t.by, ', ', h('a', { href: LICENSE_URL[t.license], target: '_blank', rel: 'noopener' }, t.license)))), h('small', {}, 'Tải từ OpenGameArt, đã cắt khoảng lặng, cân độ to và nén lại. Giọng đọc: Open JTalk, giọng Mei (CC BY 3.0).')),
       h('button.ghost', { type: 'button', onclick: () => { d.close(); api.edit(); } }, 'Đổi tên và trang phục'), h('button.ghost.danger', { type: 'button', onclick: () => { if (confirm('Xóa toàn bộ tiến độ học?')) { store.reset(); location.reload(); } } }, 'Xóa tiến độ')]);
   }
+  const song = h('div.song', { 'aria-hidden': 'true' }); hud.append(song); let songTimer;
   return {
+    track(t) { song.textContent = `♪ ${t.title} · ${t.by}`; song.classList.add('on'); clearTimeout(songTimer); songTimer = setTimeout(() => song.classList.remove('on'), 5000); },
     hud, stick, talk, notebook, toast: show, isTalking: () => !!talking,
     word(w) { show([jpText(w.jp, 'mid'), h('span.romaji', {}, romaji(w.jp)), h('span', {}, w.vi)]); },
     met(p) { show([h('b', {}, `Đã nhận danh thiếp của ${p.vi}`), h('span', {}, `Mẫu câu: ${p.point}`)]); },

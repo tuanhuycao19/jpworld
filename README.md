@@ -35,4 +35,4 @@ pip install pyopenjtalk-plus lameenc numpy
 npm run speech:list && python scripts/gen_speech.py
 ```
 
-Âm thanh tạo bằng Open JTalk với giọng HTS "Mei" (MMDAgent Project Team, Nagoya Institute of Technology, giấy phép CC BY 3.0).
+Nguồn nhạc và giọng đọc cùng giấy phép: xem [CREDITS.md](CREDITS.md).
