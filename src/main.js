@@ -29,7 +29,7 @@ async function boot() {
 
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95;
   let ratio = Math.min(devicePixelRatio, lite ? 1.6 : 2);
-  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(58, 1, 0.1, 700), city = buildCity(scene, lite), sky = buildSky(scene, city, lite), room = buildClassroom(), fx = fireworks(scene), drift = calm ? null : petals(scene, lite ? 90 : 220);
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(58, 1, 0.1, 700), city = buildCity(scene, lite), sky = buildSky(scene, city, lite, renderer), room = buildClassroom(), fx = fireworks(scene), drift = calm ? null : petals(scene, lite ? 90 : 220);
   const setTime = (id) => { store.setting('time', id); sky.set(id); }; sky.set(store.get().settings.time);
   const player = createPlayer(scene, camera, canvas, city.colliders, playerLooks[store.get().profile?.look ?? 0]);
 

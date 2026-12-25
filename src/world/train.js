@@ -31,7 +31,7 @@ export function createTrain(scene, glow) {
     for (const x of [-2.4, 2.4]) for (const s of [-1, 1]) K.box('#e2d5bb', 1.3, 2.05, 0.06, x, 0.65, s * 1.37);
     if (i < CARS - 1) K.box('#3f434c', PITCH - L + 0.1, 2.1, 1.7, -PITCH / 2, 0.75, 0);
     if (end) { K.box('#27376b', 0.7, 1.15, 2.5, end * (L / 2 + 0.3), 0.5, 0); K.box('#ee7f62', 0.72, 0.16, 2.52, end * (L / 2 + 0.3), 1.62, 0); for (const s of [-0.85, 0.85]) K.box(end > 0 ? '#fff6d8' : '#d0312d', 0.06, 0.24, 0.42, end * (L / 2 + 0.67), 1.12, s); }
-    K.build(g); const win = (w, h, d, x, y) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), glass); m.position.set(x, y, 0); g.add(m); };
+    K.build(g, { rough: 0.35 }); const win = (w, h, d, x, y) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), glass); m.position.set(x, y, 0); g.add(m); };
     for (const x of [-4.05, 0, 4.05]) win(x ? 1.1 : 2.9, 0.95, 2.78, x, 2.25); for (const x of [-2.4, 2.4]) win(0.8, 0.95, 2.86, x, 2.25); if (end) win(0.1, 1.05, 2.1, end * (L / 2 + 0.02), 2.4);
     scene.add(g); return g;
   });
