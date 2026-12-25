@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { CSS3DRenderer, CSS3DObject } from 'three/addons/renderers/CSS3DRenderer.js';
-import { embedUrl, embedError } from '../lib/youtube.js';
+import { embedUrl, embedError, canRetry, HOSTS } from '../lib/youtube.js';
 
 let api;
 const loadApi = () => (api ??= new Promise((ok, bad) => {
@@ -17,20 +17,24 @@ export function createLed(mesh, { onTitle, onError }) {
   let obj = null, yt = null, token = 0, vol = -1, resume = false, hidden = false;
   const call = (f, ...a) => { try { return yt?.[f]?.(...a); } catch { return undefined; } };
   function turnOff() { token++; if (obj) { scene.remove(obj); obj.element.remove(); } obj = yt = null; vol = -1; resume = false; mesh.material = off; css.domElement.style.visibility = 'hidden'; }
-  return {
+  const led = {
     get on() { return !!obj; }, center: mesh.position, W, H,
-    play(video) {
+    play(video, attempt = 0) {
       turnOff(); const id = token, px = innerWidth < 760 ? 640 : 1280, box = document.createElement('div'), f = document.createElement('iframe');
       box.style.cssText = `width:${px}px;height:${(px * H) / W}px;background:#000`; f.style.cssText = 'width:100%;height:100%;border:0;display:block';
-      f.title = 'Video YouTube trên màn LED'; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin'; f.src = embedUrl(video, location.origin); box.append(f);
+      f.title = 'Video YouTube trên màn LED'; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin'; f.src = embedUrl(video, location.origin, HOSTS[attempt]); box.append(f);
       obj = new CSS3DObject(box); obj.position.copy(mesh.position); obj.rotation.copy(mesh.rotation); obj.scale.setScalar(W / px); scene.add(obj); mesh.material = hole;
-      loadApi().then((YT) => { if (id !== token) return; const p = new YT.Player(f, { events: {
-        onReady: () => { if (id === token) { yt = p; const d = call('getVideoData'); if (d?.title) onTitle(video, d.title); } },
+      let ready = false;
+      const fail = (code, text) => { if (id !== token) return; if (attempt + 1 < HOSTS.length && canRetry(code)) led.play(video, attempt + 1); else onError(`${text}${code ? ` (mã ${code})` : ''}`); };
+      setTimeout(() => { if (!ready) fail(0, 'YouTube không phản hồi. Mạng hoặc tiện ích chặn quảng cáo có thể đang chặn YouTube.'); }, 9000);
+      loadApi().then((YT) => { if (id !== token) return; const p = new YT.Player(f, { host: HOSTS[attempt], events: {
+        onReady: () => { ready = true; if (id === token) { yt = p; const d = call('getVideoData'); if (d?.title) onTitle(video, d.title); } },
         onStateChange: () => { if (id !== token) return; const d = call('getVideoData'); if (d?.title) onTitle(video, d.title); },
-        onError: (e) => { if (id === token) onError(embedError(e.data)); },
-      } }); }).catch(() => { if (id === token) onError('Không tải được phần điều khiển của YouTube. Kiểm tra mạng hoặc tiện ích chặn quảng cáo.'); });
+        onError: (e) => { ready = true; fail(e.data, embedError(e.data)); },
+      } }); })
+        .catch(() => { ready = true; if (id === token) onError('Không tải được phần điều khiển của YouTube. Kiểm tra mạng hoặc tiện ích chặn quảng cáo.'); });
     },
-    off: turnOff,
+    off: turnOff, pauseVideo: () => call('pauseVideo'),
     volume(v) { v = Math.round(v); if (yt && Math.abs(v - vol) >= 3 | (v === 0 && vol !== 0)) { vol = v; call('setVolume', v); } },
     pause() { hidden = true; resume = call('getPlayerState') === 1; call('pauseVideo'); css.domElement.style.visibility = 'hidden'; },
     resume() { hidden = false; if (resume) call('playVideo'); resume = false; },
@@ -39,4 +43,5 @@ export function createLed(mesh, { onTitle, onError }) {
       if (!obj || hidden) return; const seen = camera.position.z > mesh.position.z + 0.1; css.domElement.style.visibility = seen ? 'visible' : 'hidden'; if (seen) css.render(scene, camera);
     },
   };
+  return led;
 }
